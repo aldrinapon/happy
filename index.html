@@ -62,18 +62,18 @@ body:not(.show-feed) #feed{display:none}
 #lc{position:absolute;inset:0;width:100%;height:100%}
 #lpill{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);font:500 11px Sora,sans-serif;letter-spacing:1.5px;color:#cfd6ff;background:rgba(40,50,120,.45);border:1px solid rgba(150,160,255,.4);border-radius:99px;min-height:34px;padding:0 16px}
 #lpill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe3ff;margin-right:8px;box-shadow:0 0 8px #7fe3ff;vertical-align:1px}
-#lmode{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;font-size:13px;background:rgba(20,24,60,.35);border-color:rgba(150,160,255,.2);opacity:.6}#lmode:hover{opacity:1}
+#lmode{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;font-size:13px;background:rgba(20,24,60,.35);border-color:rgba(150,160,255,.2);opacity:.6}#lmode:hover{opacity:1}
 #lcap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(760px,90vw);text-align:center;font:700 clamp(20px,3.2vw,30px)/1.25 Inter,sans-serif;color:#fff;text-shadow:0 2px 10px #000,0 0 2px #000;pointer-events:none;max-height:30vh;overflow:hidden}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Happy core and your apps and projects"></canvas>
+<iframe id="coreF" src="core/" title="Happy core" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#050b14"></iframe>
+<canvas id="c" aria-label="Happy core and your apps and projects" style="display:none"></canvas>
 <div class="top">
   <div class="brand"><h1>Happy</h1><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div></div>
   <div class="tools">
     <button id="bLive" title="Tuloy-tuloy na usapan, full screen">Live</button>
     <button id="bWake" title="Laging nakikinig sa 'Happy'">Wake</button>
-    <button id="bView">Orb</button>
     <button id="bFeed">Feed</button>
     <button id="bSet">Settings</button>
   </div>
@@ -86,7 +86,7 @@ body:not(.show-feed) #feed{display:none}
   <input id="q" autocomplete="off" placeholder="Kausapin si Happy… (hal. “ano status ng Lu?”)">
   <button type="submit">Send</button>
 </form>
-<div id="live" aria-label="Live voice mode"><canvas id="lc"></canvas><button id="lpill" type="button"><i></i>LIVE · TAP TO STOP</button><button id="lmode" type="button">Avatar</button><div id="lcap" aria-live="polite"></div></div>
+<div id="live" aria-label="Live voice mode"><iframe id="liveF" title="Happy live" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none"></iframe><canvas id="lc"></canvas><button id="lpill" type="button"><i></i>LIVE · TAP TO STOP</button><button id="lmode" type="button">Avatar</button><div id="lcap" aria-live="polite"></div></div>
 <dialog id="dlg">
   <h2 style="font:700 20px Sora;margin:0">Settings ni Happy</h2>
   <label for="sName">Pangalan mo (para sa greeting)</label><input id="sName" autocomplete="off">
@@ -129,7 +129,7 @@ async function pull(){
     const fresh=ms.filter(x=>x.id>lastId);
     if(lastId&&fresh.length)fresh.forEach(x=>spark(x.project||x.to_app||x.from_app));
     if(ms.length)lastId=Math.max(lastId,ms[0].id);
-    messages=ms;renderFeed();layout();if(mode==='idle')setMode('idle');
+    messages=ms;renderFeed();layout();const sig=JSON.stringify(projects.map(p=>[p.name,p.status]));if(sig!==window._rsig){window._rsig=sig;sendRoster()}if(mode==='idle')setMode('idle');
     if(selected)openNode(selected);
   }catch(e){setState('hub error');console.warn(e)}
 }
@@ -157,9 +157,9 @@ function layout(){
   traces=nodes.map(nd=>{const dir=nd.x<c.x?-1:1,jog=18+((nd.y*7)%22),x1=nd.x+dir*30,y1=nd.y+(nd.y<c.y?-jog:jog)*.6,x2=dir<0?14:W-14;return[[nd.x,nd.y],[x1,y1],[x2,y1]]});
   for(let i=0;i<10;i++){const y=Hh*(.15+i*.075),left=i%2==0,x0=left?0:W,x1=left?W*.18:W*.82;traces.push([[x0+(left?14:-14),y],[x1,y],[x1+(left?20:-20),y+(i%3-1)*16]])}
 }
-function spark(name){const key=String(name||'').toLowerCase().split(/[\s(-]/)[0];const nd=nodes.find(n=>key&&(n.p.name||'').toLowerCase().includes(key))||nodes.find(n=>n.p.name==='Memory');sparks.push({nd,t:0});amp=Math.max(amp,.6)}
+function spark(name){const key=String(name||'').toLowerCase().split(/[\s(-]/)[0];if(key){const ks=Object.keys(keyName).filter(k=>keyName[k].toLowerCase().includes(key));toCore({type:'happy:fire',keys:ks.length?ks:['app-memory']})}const nd=nodes.find(n=>key&&(n.p.name||'').toLowerCase().includes(key))||nodes.find(n=>n.p.name==='Memory');sparks.push({nd,t:0});amp=Math.max(amp,.6)}
 function draw(now){
-  if(live){requestAnimationFrame(draw);return}
+  return;
   const t=(now-t0)/1000,c=center(),blue=cfg.theme!=='purple';cx.clearRect(0,0,W,Hh);
   const target=mode==='speaking'?.55+.45*Math.abs(Math.sin(t*9)):mode==='listening'?.55:mode==='thinking'?.4:.12;amp+=(target-amp)*.08;
   const R=view==='orb'?Math.min(W,Hh)*.2:Math.min(W,Hh)*.1,base=blue?'79,195,255':'166,124,255',ring=blue?'#f5c542':'#ff9a3c';
@@ -305,7 +305,7 @@ function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x
 function gauss(i){return (rnd(i)+rnd(i+.37)+rnd(i+.71)+rnd(i+.13)-2)/2}
 function liveListen(){if(!live||mode==='speaking'||mode==='thinking'||rec)return;manual=true;if(startRec(false))setMode('listening');else manual=false}
 async function startLive(){
-  live=true;$('live').classList.add('on');$('lmode').textContent=liveView==='orb'?'Avatar':'Orb';
+  live=true;$('live').classList.add('on');$('lmode').textContent=liveView==='orb'?'Avatar':'Orb';if(!$('liveF').src)$('liveF').src='live/';syncLiveView();
   try{rec&&rec.abort()}catch(e){}rec=null;lresize();
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();analyser=ac.createAnalyser();analyser.fftSize=512;ac.createMediaStreamSource(micStream).connect(analyser)}catch(e){analyser=null}
   show(cfg.key?'':'Ilagay muna ang Claude key sa Settings.');liveListen();requestAnimationFrame(ldraw);
@@ -418,16 +418,30 @@ function drawAvatar(t,L){
 }
 function ldraw(now){
   if(!live)return;const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
-  if(liveView==='orb')drawOrb(t,lvl);else drawAvatar(t,lvl);
+  if(liveView==='orb'){let mic=null;if(mode==='listening'&&analyser){const a=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(a);let q=0;for(const v of a)q+=(v-128)**2;mic=Math.min(1,Math.sqrt(q/a.length)/22)}toLive({type:'happy:energy',out:null,in:mic})}else drawAvatar(t,lvl);
   const pill=(mode==='speaking'?'SPEAKING':'LIVE')+' · TAP TO STOP';if($('lpill').dataset.t!==pill){$('lpill').dataset.t=pill;$('lpill').innerHTML='<i'+(mode==='speaking'?' style="background:#ffc46b;box-shadow:0 0 8px #ffc46b"':'')+'></i>'+pill}
   requestAnimationFrame(ldraw);
 }
 $('bLive').onclick=startLive;$('lpill').onclick=stopLive;
-$('lmode').onclick=()=>{liveView=liveView==='orb'?'avatar':'orb';store.set('liveView',liveView);$('lmode').textContent=liveView==='orb'?'Avatar':'Orb'};
+function syncLiveView(){const orb=liveView==='orb';$('liveF').style.display=orb?'block':'none';lc.style.display=orb?'none':'block'}
+$('lmode').onclick=()=>{liveView=liveView==='orb'?'avatar':'orb';store.set('liveView',liveView);$('lmode').textContent=liveView==='orb'?'Avatar':'Orb';syncLiveView()};
 addEventListener('resize',()=>{if(live)lresize()});
 
+/* ---------- Bridge to core (APEX-UI based) & live (MIRA-HUD based) views ---------- */
+const slug=n=>String(n||'').toLowerCase().replace(/\(.*?\)/g,'').trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let keyName={};
+function toCore(m){try{$('coreF').contentWindow.postMessage(m,location.origin)}catch(e){}}
+function toLive(m){try{$('liveF').contentWindow.postMessage(m,location.origin)}catch(e){}}
+function sendRoster(){keyName={};const nodes=[...APPS.map(a=>({key:'app-'+slug(a.name),name:a.name,kind:'app'})),...projects.map(p=>({key:'p-'+slug(p.name),name:(p.name||'').replace(/\s*\(.*\)/,''),full:p.name,kind:/complete|done/i.test(p.status)?'done':/review/i.test(p.status)?'review':'active'}))];
+  nodes.forEach(n=>keyName[n.key]=n.full||n.name);toCore({type:'happy:roster',nodes:nodes.map(({key,name,kind})=>({key,name,kind}))})}
+const coreState=()=>mode==='idle'?'idle':mode;
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
+  if(d.type==='happy:ready'){if(d.view==='core'){sendRoster();toCore({type:'happy:state',state:coreState()})}else toLive({type:'happy:state',state:coreState()})}
+  if(d.type==='happy:select'){const nm=keyName[d.key]||d.name;openNode(nm)}
+  if(d.type==='happy:tap'){if(live)stopLive();else listen()}});
+
 /* ---------- UI ---------- */
-function setMode(m){mode=m;setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':'walang hub key'):m==='listening'?'nakikinig…':m==='thinking'?'nag-iisip…':'nagsasalita…')}
+function setMode(m){mode=m;toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':'walang hub key'):m==='listening'?'nakikinig…':m==='thinking'?'nag-iisip…':'nagsasalita…')}
 function setState(s){$('state').textContent=s}
 function show(s){$('say').textContent=s;$('lcap').textContent=s==='…'?'':s}
 function tick(){const d=new Date(),h=+d.toLocaleString('en-US',{timeZone:'Asia/Manila',hour:'numeric',hour12:false});
@@ -437,8 +451,6 @@ $('dock').onsubmit=e=>{e.preventDefault();const v=$('q').value;$('q').value='';a
 $('mic').onclick=listen;
 $('bWake').onclick=()=>{wake=!wake;$('bWake').classList.toggle('on',wake);$('bWake').textContent=wake?'Wake: on':'Wake';
   if(wake){if(startRec(true))show('Sabihin ang “Happy…” o “Hey Happy, …”');else{wake=false;$('bWake').classList.remove('on');$('bWake').textContent='Wake'}}else{try{rec&&rec.abort()}catch(e){}rec=null;show('Wake mode off.')}};
-$('bView').onclick=()=>{view=view==='graph'?'orb':'graph';store.set('view',view);$('bView').textContent=view==='graph'?'Orb':'Graph';if(view==='orb')$('drawer').classList.remove('on')};
-$('bView').textContent=view==='graph'?'Orb':'Graph';
 $('bFeed').onclick=()=>{document.body.classList.toggle('show-feed');$('bFeed').classList.toggle('on',document.body.classList.contains('show-feed'))};
 $('bSet').onclick=()=>{$('sName').value=cfg.name;$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTheme').value=cfg.theme;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
 $('sClose').onclick=()=>$('dlg').close();
