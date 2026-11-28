@@ -148,7 +148,7 @@ en:{feedTitle:'Live from the hub',needHub:'Add the hub key in Settings to connec
  build:'ASSEMBLING… ',S:{idle:'STANDBY',listening:'LISTENING',thinking:'THINKING',speaking:'SPEAKING'},locale:'en-PH',
  WX:{0:'clear',1:'mostly clear',2:'partly cloudy',3:'cloudy',45:'foggy',51:'drizzle',61:'rain',63:'rain',65:'heavy rain',80:'showers',95:'thunderstorm'},
  sys:'Always answer in natural English'}};
-const L=k=>(I18N[cfg.ui]||I18N.fil)[k];
+const L=k=>(I18N[cfg.ui]||I18N.fil)[k],TR=k=>(I18N[cfg.ui]||I18N.fil)[k];
 function applyLang(){document.documentElement.lang=cfg.ui==='en'?'en':'fil';document.querySelectorAll('[data-i]').forEach(e=>{const v=L(e.dataset.i);if(typeof v==='string')e.textContent=v});document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=L(e.dataset.ip));const b=document.getElementById('bLang');if(b)b.textContent=cfg.ui==='en'?'FIL':'EN';
   try{document.getElementById('coreF').contentWindow.postMessage({type:'happy:lang',lang:cfg.ui},location.origin)}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -477,7 +477,7 @@ function drawBust(t,L){
    lx.globalCompositeOperation='source-over';lx.strokeStyle='#ffd27a';lx.lineWidth=2;lx.beginPath();lx.arc(H[0],H[1],hr,0,7);lx.stroke();lx.fillStyle='rgba(130,240,255,.95)';for(let i=0;i<26;i++){const a=i*2.4+t*(1+outLv*3),r=hr*.62*Math.sqrt((i%13)/13);lx.fillRect(H[0]+Math.cos(a)*r,H[1]+Math.sin(a)*r,1.4,1.4)}}
   bloom();
   lx.globalCompositeOperation='source-over';lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='#7fe8f5';lx.shadowColor='#4fc3ff';lx.shadowBlur=8;
-  lx.fillText(PR<1?L('build')+Math.floor(PR*100)+'%':(L('S')[mode]).split('').join(' '),LW/2,LH-78);lx.shadowBlur=0;
+  lx.fillText(PR<1?TR('build')+Math.floor(PR*100)+'%':(TR('S')[mode]).split('').join(' '),LW/2,LH-78);lx.shadowBlur=0;
 }
 /* ----- Nebula view (original): a living particle cloud flowing inside a thin gold ring ----- */
 let NB=null,nbBorn=0;
@@ -508,7 +508,7 @@ function drawNebula(t,L){
   const rr=R*1.02*(.6+.4*E);let rg;try{rg=lx.createConicGradient(-Math.PI*.75,cx,cy);rg.addColorStop(0,'rgba(255,215,150,.85)');rg.addColorStop(.35,'rgba(255,200,140,.35)');rg.addColorStop(.6,'rgba(255,210,150,.6)');rg.addColorStop(1,'rgba(255,215,150,.85)')}catch(e){rg='rgba(255,210,150,.7)'}
   lx.strokeStyle=rg;lx.lineWidth=1.4+outLv*1.5;lx.beginPath();lx.arc(cx,cy,rr,0,7);lx.stroke();
   lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='rgba(255,215,160,.85)';
-  lx.fillText(A<1?L('build')+Math.floor(A*100)+'%':(L('S')[mode]).split('').join(' '),cx,Math.min(cy+R*1.25,LH-78));
+  lx.fillText(A<1?TR('build')+Math.floor(A*100)+'%':(TR('S')[mode]).split('').join(' '),cx,Math.min(cy+R*1.25,LH-78));
 }
 /* ----- Happy Humanoid (original): a figure woven from flowing light that grows out of Happy's heart ring ----- */
 let HU=null,huBorn=0;
@@ -570,7 +570,7 @@ function drawAvatar(t,L){
   const oc=HU.oc,ow=Math.max(1,LW/5|0),oh=Math.max(1,LH/5|0);if(oc.width!==ow){oc.width=ow;oc.height=oh}const ox=oc.getContext('2d');ox.clearRect(0,0,ow,oh);ox.drawImage(lc,0,0,ow,oh);
   lx.globalCompositeOperation='lighter';lx.globalAlpha=.55;lx.drawImage(oc,0,0,LW,LH);lx.globalAlpha=1;lx.globalCompositeOperation='source-over';
   lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='#7fe8f5';
-  lx.fillText(A<1?L('build')+Math.floor(A*100)+'%':(L('S')[mode]).split('').join(' '),LW/2,LH-78);
+  lx.fillText(A<1?TR('build')+Math.floor(A*100)+'%':(TR('S')[mode]).split('').join(' '),LW/2,LH-78);
 }
 function ldraw(now){
   if(!live)return;const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
