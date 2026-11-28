@@ -402,13 +402,13 @@ function drawAvatar(t,L){
   for(const d of dots){const k=ease(A*1.35-d.d);if(k<=0)continue;const x=heart[0]+(d.tx-heart[0])*k+Math.sin(t*1.1+d.p)*(d.soft?2:1),y=heart[1]+(d.ty-heart[1])*k+Math.cos(t*.9+d.p)*(d.soft?2:1);
     lx.fillStyle=d.soft?`rgba(255,${190+Math.floor(50*k)},${110+Math.floor(120*k)},${.35+.3*Math.sin(t*2+d.p)})`:`rgba(150,240,250,${.5+.4*Math.sin(t*2+d.p)})`;lx.fillRect(x,y,d.z,d.z)}
   if(A>.5)flow.forEach(f=>{f.u+=f.sp*speed/60;if(f.u>1)f.u-=1;const st=streams[f.st];const q=st[Math.floor(f.u*(st.length-1))];const c=f.u<.5?'255,215,140':'140,240,250';lx.fillStyle=`rgba(${c},${Math.sin(f.u*Math.PI)*.95})`;lx.fillRect(q[0]-1,q[1]-1,2.4,2.4)});
-  if(A>.85){const vy=head.c[1]-head.ry*.05,vw=head.rx*(mode==='listening'?1.5:1.25),va=mode==='listening'?.9:mode==='thinking'?.55+.35*Math.sin(t*6):.45;
+  if(A>.85){const vy=head.c[1]-head.ry*.05,vw=head.rx*(mode==='listening'?.85:.7),va=mode==='listening'?.9:mode==='thinking'?.55+.35*Math.sin(t*6):.45;
     g=lx.createLinearGradient(head.c[0]-vw,0,head.c[0]+vw,0);g.addColorStop(0,'rgba(80,230,240,0)');g.addColorStop(.5,`rgba(180,250,255,${va})`);g.addColorStop(1,'rgba(80,230,240,0)');lx.fillStyle=g;lx.fillRect(head.c[0]-vw,vy-1.5,vw*2,3)}
   const hr=s*.032*(1+L*.18+.04*Math.sin(t*2));g=lx.createRadialGradient(heart[0],heart[1],0,heart[0],heart[1],hr*3.2);g.addColorStop(0,'rgba(255,240,210,.95)');g.addColorStop(.3,`rgba(255,190,90,${.5+L*.3})`);g.addColorStop(1,'rgba(255,150,40,0)');lx.fillStyle=g;lx.beginPath();lx.arc(heart[0],heart[1],hr*3.2,0,7);lx.fill();
   lx.globalCompositeOperation='source-over';lx.strokeStyle='#ffd27a';lx.lineWidth=2;lx.shadowColor='#ffb860';lx.shadowBlur=16;lx.beginPath();lx.arc(heart[0],heart[1],hr,0,7);lx.stroke();lx.shadowBlur=0;
   lx.fillStyle='rgba(120,235,255,.9)';for(let i=0;i<26;i++){const a=i*2.4+t,r=hr*.6*Math.sqrt((i%13)/13);lx.fillRect(heart[0]+Math.cos(a)*r,heart[1]+Math.sin(a)*r,1.4,1.4)}
   lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='#7fe8f5';
-  lx.fillText(A<1?'NABUBUO… '+Math.floor(A*100)+'%':({idle:'STANDBY',listening:'NAKIKINIG',thinking:'NAG-IISIP',speaking:'NAGSASALITA'}[mode]).split('').join(' '),LW/2,LH-28);
+  lx.fillText(A<1?'NABUBUO… '+Math.floor(A*100)+'%':({idle:'STANDBY',listening:'NAKIKINIG',thinking:'NAG-IISIP',speaking:'NAGSASALITA'}[mode]).split('').join(' '),LW/2,LH-78);
 }
 function ldraw(now){
   if(!live)return;const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
