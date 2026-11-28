@@ -74,6 +74,11 @@ body.fine,body.fine *{cursor:none!important}
 body.fine .panel::before,body.fine button::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:radial-gradient(160px circle at var(--mx) var(--my),rgba(95,227,255,.28),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:1px;opacity:0;transition:opacity .25s}
 body.fine .panel:hover::before,body.fine button:hover::before{opacity:1}
 button{position:relative}
+#legend{list-style:none;margin:10px 0 0;padding:8px 10px;background:rgba(6,22,42,.55);border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;font-size:12px;color:var(--ink);backdrop-filter:blur(8px);width:max-content;pointer-events:auto}
+#legend li{display:flex;align-items:center;gap:8px}
+#legend i{width:11px;height:11px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 8px var(--c);flex:none}
+#legend b{width:11px;height:2px;border-radius:2px;flex:none;box-shadow:0 0 6px #5fe3ff}
+@media(max-width:600px){#legend{font-size:11px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -81,36 +86,39 @@ button{position:relative}
 <canvas id="c" aria-label="Happy core and your apps and projects" style="display:none"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas><div id="curRing" aria-hidden="true"></div><div id="curDot" aria-hidden="true"></div>
 <div class="top">
-  <div class="brand"><h1>Happy</h1><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div></div>
+  <div class="brand"><h1>Happy</h1><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
+    <ul id="legend" aria-label="Legend"><li><i style="--c:#00e5ff"></i><span data-i="lgApp">Apps at skills</span></li><li><i style="--c:#f5a623"></i><span data-i="lgActive">Ginagawa pa / for review</span></li><li><i style="--c:#7f9bb3"></i><span data-i="lgDone">Tapos na</span></li><li><i style="--c:#f5c542;border-width:3px"></i><span data-i="lgCore">Core ni Happy</span></li><li><b style="background:#5fe3ff"></b><span data-i="lgFlow">Daloy ng data / update</span></li></ul></div>
   <div class="tools">
     <button id="bLive" title="Tuloy-tuloy na usapan, full screen">Live</button>
     <button id="bWake" title="Laging nakikinig sa 'Happy'">Wake</button>
     <button id="bFeed">Feed</button>
+    <button id="bLang" title="Language / Wika">EN</button>
     <button id="bSet">Settings</button>
   </div>
 </div>
-<aside id="feed" class="panel"><h2>Live mula sa hub</h2><div id="feedList"><div class="msg">Ilagay ang hub key sa Settings para kumonekta.</div></div></aside>
+<aside id="feed" class="panel"><h2 data-i="feedTitle">Live mula sa hub</h2><div id="feedList"><div class="msg" data-i="needHub">Ilagay ang hub key sa Settings para kumonekta.</div></div></aside>
 <aside id="drawer" class="panel" aria-live="polite"></aside>
 <div id="say" aria-live="polite"></div>
 <form id="dock" class="panel">
   <button type="button" id="mic" aria-label="Kausapin si Happy">MIC</button>
-  <input id="q" autocomplete="off" placeholder="Kausapin si Happy… (hal. “ano status ng Lu?”)">
+  <input id="q" autocomplete="off" data-ip="ph" placeholder="Kausapin si Happy… (hal. “ano status ng Lu?”)">
   <button type="submit">Send</button>
 </form>
 <div id="live" aria-label="Live voice mode"><iframe id="liveF" title="Happy live" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none"></iframe><canvas id="lc"></canvas><button id="lpill" type="button"><i></i>LIVE · TAP TO STOP</button><button id="lmode" type="button">Avatar</button><div id="lcap" aria-live="polite"></div></div>
 <dialog id="dlg">
-  <h2 style="font:700 20px Sora;margin:0">Settings ni Happy</h2>
-  <label for="sName">Pangalan mo (para sa greeting)</label><input id="sName" autocomplete="off">
+  <h2 style="font:700 20px Sora;margin:0" data-i="setTitle">Settings ni Happy</h2>
+  <label for="sUi" data-i="uiLang">Wika ng app</label><select id="sUi"><option value="fil">Filipino / Taglish</option><option value="en">English</option></select>
+  <label for="sName" data-i="lName">Pangalan mo (para sa greeting)</label><input id="sName" autocomplete="off">
   <label for="sHub">Hub key (Supabase MIYA)</label><input id="sHub" type="password" autocomplete="off">
   <label for="sKey">Claude API key</label><input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">
   <label for="sModel">Model</label><input id="sModel">
-  <label for="sLang">Boses / wika</label>
+  <label for="sLang" data-i="lVoice">Boses / wika</label>
   <select id="sLang"><option value="fil-PH">Filipino / Taglish</option><option value="en-US">English</option></select>
-  <label for="sTheme">Itsura</label>
+  <label for="sTheme" data-i="lTheme">Itsura</label>
   <select id="sTheme"><option value="blue">Blue (Apex style)</option><option value="purple">Purple</option></select>
-  <label><input type="checkbox" id="sTalk" style="width:auto;min-height:0"> Magsalita si Happy (text-to-speech)</label>
-  <small>Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.</small>
-  <div class="row"><button type="button" id="sClose">Cancel</button><button type="button" id="sSave" style="border-color:var(--gold)">Save</button></div>
+  <label><input type="checkbox" id="sTalk" style="width:auto;min-height:0"> <span data-i="lTalk">Magsalita si Happy (text-to-speech)</span></label>
+  <small data-i="lKeys">Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.</small>
+  <div class="row"><button type="button" id="sClose" data-i="cancel">Cancel</button><button type="button" id="sSave" style="border-color:var(--gold)">Save</button></div>
 </dialog>
 <script>
 {
@@ -118,7 +126,31 @@ const SB='https://nmcctkyttmlcyoxojfak.supabase.co/rest/v1/';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tY2N0a3l0dG1sY3lveG9qZmFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDc5MDIsImV4cCI6MjExMDUyMzkwMn0.lgK_VJLK66uw-rQXDDrW3f7f8qjKp4kDBbGq-91GHFM';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('happy.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('happy.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg={name:store.get('name',''),hub:store.get('hub',''),key:store.get('key',''),model:store.get('model','claude-haiku-5-5'),lang:store.get('lang','fil-PH'),talk:store.get('talk',true),theme:store.get('theme','blue')};
+const cfg={name:store.get('name',''),hub:store.get('hub',''),key:store.get('key',''),model:store.get('model','claude-haiku-5-5'),lang:store.get('lang','fil-PH'),talk:store.get('talk',true),theme:store.get('theme','blue'),ui:store.get('ui','fil')};
+const I18N={
+fil:{feedTitle:'Live mula sa hub',needHub:'Ilagay ang hub key sa Settings para kumonekta.',ph:'Kausapin si Happy… (hal. “ano status ng Lu?”)',setTitle:'Settings ni Happy',uiLang:'Wika ng app',lName:'Pangalan mo (para sa greeting)',lVoice:'Boses / wika',lTheme:'Itsura',lTalk:'Magsalita si Happy (text-to-speech)',lKeys:'Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.',cancel:'Cancel',
+ lgApp:'Apps at skills',lgActive:'Ginagawa pa / for review',lgDone:'Tapos na',lgCore:'Core ni Happy',lgFlow:'Daloy ng data / update',
+ noHub:'walang hub key',hubErr:'hub error',listening:'nakikinig…',thinking:'nag-iisip…',speaking:'nagsasalita…',now:'ngayon',emptyHub:'Wala pang laman ang hub.',
+ morning:'Magandang umaga',afternoon:'Magandang hapon',evening:'Magandang gabi',
+ dApp:'App / skill',dCore:'Core (laging alam)',dNone:'Wala pa — sabihin kay Happy “tandaan mo…”',dNone2:'Wala pa',dProject:'Project',dDone:'% tapos',dNext:'Susunod na gagawin',dLast:'Huling update',dHub:'Sa hub',dAsk:'Tanungin si Happy tungkol dito',askQ:n=>'Ano ang status at susunod na hakbang ng '+n+'?',
+ needKey:'Ilagay muna ang Claude API key sa Settings.',err:'May problema: ',noSR:'Walang speech recognition sa browser na ito — gamitin ang Chrome, o mag-type.',here:'Andito ako',sayWake:'Sabihin ang “Happy…” o “Hey Happy, …”',wakeOff:'Wake mode off.',
+ hi:'Hi! Ako si Happy. Pindutin ang MIC, o i-on ang Wake at sabihin ang “Happy…”',hiSetup:'Hi! Ako si Happy. Buksan ang Settings para ilagay ang hub key at Claude key.',
+ build:'NABUBUO… ',S:{idle:'STANDBY',listening:'NAKIKINIG',thinking:'NAG-IISIP',speaking:'NAGSASALITA'},locale:'fil-PH',
+ WX:{0:'maaliwalas',1:'halos maaliwalas',2:'medyo maulap',3:'maulap',45:'mahamog',51:'ambon',61:'umuulan',63:'umuulan',65:'malakas na ulan',80:'paminsan-minsang ulan',95:'may kulog'},
+ sys:'Sumagot sa natural na Taglish (English kung English ang tanong)'},
+en:{feedTitle:'Live from the hub',needHub:'Add the hub key in Settings to connect.',ph:'Talk to Happy… (e.g. “what’s the status of Lu?”)',setTitle:'Happy settings',uiLang:'App language',lName:'Your name (for the greeting)',lVoice:'Voice / language',lTheme:'Look',lTalk:'Happy speaks out loud (text-to-speech)',lKeys:'Keys are saved only in this browser (localStorage). They are not part of the site’s code.',cancel:'Cancel',
+ lgApp:'Apps & skills',lgActive:'In progress / for review',lgDone:'Completed',lgCore:'Happy’s core',lgFlow:'Data / update flow',
+ noHub:'no hub key',hubErr:'hub error',listening:'listening…',thinking:'thinking…',speaking:'speaking…',now:'now',emptyHub:'The hub is empty for now.',
+ morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
+ dApp:'App / skill',dCore:'Core (always known)',dNone:'Nothing yet — tell Happy “remember…”',dNone2:'Nothing yet',dProject:'Project',dDone:'% done',dNext:'Next steps',dLast:'Latest update',dHub:'From the hub',dAsk:'Ask Happy about this',askQ:n=>'What is the status and next step of '+n+'?',
+ needKey:'Add your Claude API key in Settings first.',err:'Something went wrong: ',noSR:'This browser has no speech recognition — use Chrome, or type instead.',here:'I’m here',sayWake:'Say “Happy…” or “Hey Happy, …”',wakeOff:'Wake mode off.',
+ hi:'Hi! I’m Happy. Press MIC, or turn on Wake and say “Happy…”',hiSetup:'Hi! I’m Happy. Open Settings to add the hub key and Claude key.',
+ build:'ASSEMBLING… ',S:{idle:'STANDBY',listening:'LISTENING',thinking:'THINKING',speaking:'SPEAKING'},locale:'en-PH',
+ WX:{0:'clear',1:'mostly clear',2:'partly cloudy',3:'cloudy',45:'foggy',51:'drizzle',61:'rain',63:'rain',65:'heavy rain',80:'showers',95:'thunderstorm'},
+ sys:'Always answer in natural English'}};
+const L=k=>(I18N[cfg.ui]||I18N.fil)[k];
+function applyLang(){document.documentElement.lang=cfg.ui==='en'?'en':'fil';document.querySelectorAll('[data-i]').forEach(e=>{const v=L(e.dataset.i);if(typeof v==='string')e.textContent=v});document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=L(e.dataset.ip));const b=document.getElementById('bLang');if(b)b.textContent=cfg.ui==='en'?'FIL':'EN';
+  try{document.getElementById('coreF').contentWindow.postMessage({type:'happy:lang',lang:cfg.ui},location.origin)}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let live=false,liveView=store.get('liveView','orb'),analyser=null,micStream=null,lvl=0;
 let projects=[],full=[],messages=[],brain={core:{},notes:{}},lastId=0,mode='idle',view=store.get('view','graph'),history=[],selected=null,wake=false,armed=0;
@@ -128,7 +160,7 @@ document.body.classList.toggle('purple',cfg.theme==='purple');
 const H=()=>({apikey:ANON,Authorization:'Bearer '+ANON,'x-hub-key':cfg.hub,'Content-Type':'application/json'});
 async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H(),...(opt.headers||{})}});if(!r.ok)throw new Error('Hub '+r.status+': '+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
 async function pull(){
-  if(!cfg.hub){setState('walang hub key');return}
+  if(!cfg.hub){setState(L('noHub'));return}
   try{
     const st=await sb('hub_state?select=app,data');
     const m=st.find(x=>x.app==='marcus');projects=(m&&m.data.projects)||[];
@@ -142,16 +174,16 @@ async function pull(){
     if(ms.length)lastId=Math.max(lastId,ms[0].id);
     messages=ms;renderFeed();layout();const sig=JSON.stringify(projects.map(p=>[p.name,p.status]));if(sig!==window._rsig){window._rsig=sig;sendRoster()}if(mode==='idle')setMode('idle');
     if(selected)openNode(selected);
-  }catch(e){setState('hub error');console.warn(e)}
+  }catch(e){setState(L('hubErr'));console.warn(e)}
 }
 const post=(to_app,kind,body,project)=>sb('hub_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({from_app:'happy',to_app,kind,body,project:project||null})});
 const saveBrain=()=>sb('hub_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({app:'happy',data:{core:brain.core,notes:brain.notes,updated:new Date().toISOString()},updated_at:new Date().toISOString()})});
-function ago(t){const s=(Date.now()-new Date(t))/1000;return s<60?'ngayon':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'}
-function renderFeed(){$('feedList').innerHTML=messages.slice(0,30).map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)} → ${esc(m.to_app)}</b>${m.project?` · ${esc(m.project)}`:''}<div>${esc((m.body||'').slice(0,220))}</div></div>`).join('')||'<div class="msg">Wala pang laman ang hub.</div>'}
+function ago(t){const s=(Date.now()-new Date(t))/1000;return s<60?L('now'):s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'}
+function renderFeed(){$('feedList').innerHTML=messages.slice(0,30).map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)} → ${esc(m.to_app)}</b>${m.project?` · ${esc(m.project)}`:''}<div>${esc((m.body||'').slice(0,220))}</div></div>`).join('')||'<div class="msg">'+L('emptyHub')+'</div>'}
 
 /* ---------- Weather (Manila, open-meteo, no key) ---------- */
 const WX={0:'maaliwalas',1:'halos maaliwalas',2:'medyo maulap',3:'maulap',45:'mahamog',51:'ambon',61:'umuulan',63:'umuulan',65:'malakas na ulan',80:'paminsan-minsang ulan',95:'may kulog'};
-async function weather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=14.5995&longitude=120.9842&current=temperature_2m,weather_code&timezone=Asia%2FManila');const j=await r.json();const c=j.current;$('wx').textContent=Math.round(c.temperature_2m)+'°C · Manila · '+(WX[c.weather_code]||WX[Math.floor(c.weather_code/10)*10]||'');}catch(e){}}
+async function weather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=14.5995&longitude=120.9842&current=temperature_2m,weather_code&timezone=Asia%2FManila');const j=await r.json();const c=j.current;const WXL=L('WX');$('wx').textContent=Math.round(c.temperature_2m)+'°C · Manila · '+(WXL[c.weather_code]||WXL[Math.floor(c.weather_code/10)*10]||'');}catch(e){}}
 
 /* ---------- Canvas: particle core, circuit traces, nodes ---------- */
 const cv=$('c'),cx=cv.getContext('2d');let W=0,Hh=0,nodes=[],traces=[],sparks=[],t0=performance.now(),amp=0;
@@ -208,18 +240,18 @@ function openNode(name){
   let h='';
   if(app){
     const cnt=name==='Memory'?Object.keys(brain.core).length+' core facts · '+Object.keys(brain.notes).length+' notes':app.hint;
-    h=`<h2>App / skill</h2><h3>${esc(name)}</h3><span class="chip" style="border-color:var(--gold)">${esc(cnt)}</span>`;
-    if(name==='Memory')h+=`<h2 style="margin-top:10px">Core (laging alam)</h2><ul>${Object.entries(brain.core).map(([k,v])=>`<li><b>${esc(k)}</b>: ${esc(v.v)}</li>`).join('')||'<li>Wala pa — sabihin kay Happy “tandaan mo…”</li>'}</ul><h2>Notes</h2><ul>${Object.entries(brain.notes).slice(-12).map(([k,v])=>`<li><b>${esc(k)}</b>: ${esc(v.v)}</li>`).join('')||'<li>Wala pa</li>'}</ul>`;
+    h=`<h2>${L('dApp')}</h2><h3>${esc(name)}</h3><span class="chip" style="border-color:var(--gold)">${esc(cnt)}</span>`;
+    if(name==='Memory')h+=`<h2 style="margin-top:10px">${L('dCore')}</h2><ul>${Object.entries(brain.core).map(([k,v])=>`<li><b>${esc(k)}</b>: ${esc(v.v)}</li>`).join('')||'<li>'+L('dNone')+'</li>'}</ul><h2>Notes</h2><ul>${Object.entries(brain.notes).slice(-12).map(([k,v])=>`<li><b>${esc(k)}</b>: ${esc(v.v)}</li>`).join('')||'<li>'+L('dNone2')+'</li>'}</ul>`;
   }else if(p){
-    h=`<h2>Project</h2><h3>${esc(p.name)}</h3><span class="chip" style="border-color:${colorFor({...p,kind:'project'})}">${esc(p.status||'')}</span><span class="chip">${esc(p.category||'')}</span><span class="chip">${esc(p.priority||'')}</span>${p.due?`<span class="chip">due ${esc(p.due)}</span>`:''}
-    <div class="bar"><i style="width:${Math.max(0,Math.min(100,+p.progress||0))}%"></i></div><div style="font-size:13px;color:var(--mute)">${esc(p.progress||0)}% tapos${p.repo?' · '+esc(p.repo):''}</div>
-    ${p.open_steps&&p.open_steps.length?`<h2 style="margin-top:12px">Susunod na gagawin</h2><ul>${p.open_steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
-    ${p.last_log?`<h2 style="margin-top:12px">Huling update</h2><div style="font-size:13px">${esc(p.last_log)}</div>`:''}`;
+    h=`<h2>${L('dProject')}</h2><h3>${esc(p.name)}</h3><span class="chip" style="border-color:${colorFor({...p,kind:'project'})}">${esc(p.status||'')}</span><span class="chip">${esc(p.category||'')}</span><span class="chip">${esc(p.priority||'')}</span>${p.due?`<span class="chip">due ${esc(p.due)}</span>`:''}
+    <div class="bar"><i style="width:${Math.max(0,Math.min(100,+p.progress||0))}%"></i></div><div style="font-size:13px;color:var(--mute)">${esc(p.progress||0)}${L('dDone')}${p.repo?' · '+esc(p.repo):''}</div>
+    ${p.open_steps&&p.open_steps.length?`<h2 style="margin-top:12px">${L('dNext')}</h2><ul>${p.open_steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+    ${p.last_log?`<h2 style="margin-top:12px">${L('dLast')}</h2><div style="font-size:13px">${esc(p.last_log)}</div>`:''}`;
   }else return;
   const rel=relMsgs(name);
-  if(rel.length)h+=`<h2 style="margin-top:12px">Sa hub</h2>${rel.map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)} → ${esc(m.to_app)}</b><div>${esc((m.body||'').slice(0,160))}</div></div>`).join('')}`;
-  h+=`<div class="row" style="justify-content:flex-start"><button type="button" id="askP">Tanungin si Happy tungkol dito</button></div>`;
-  $('drawer').innerHTML=h;$('drawer').classList.add('on');$('askP').onclick=()=>ask('Ano ang status at susunod na hakbang ng '+name+'?');
+  if(rel.length)h+=`<h2 style="margin-top:12px">${L('dHub')}</h2>${rel.map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)} → ${esc(m.to_app)}</b><div>${esc((m.body||'').slice(0,160))}</div></div>`).join('')}`;
+  h+=`<div class="row" style="justify-content:flex-start"><button type="button" id="askP">${L('dAsk')}</button></div>`;
+  $('drawer').innerHTML=h;$('drawer').classList.add('on');$('askP').onclick=()=>ask(L('askQ')(name));
 }
 
 /* ---------- Brain (Claude) — single source of truth memory ---------- */
@@ -233,7 +265,7 @@ const TOOLS=[
 function systemPrompt(){
   const now=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'full',timeStyle:'short'});
   return `Ikaw si Happy — ang central brain at memory ng lahat ng apps at projects ng user${cfg.name?' ('+cfg.name+')':''}: MARCUS (project tracker), Lu (voice assistant), MIYA (money tracker), at mga client/dev projects. Konektado ka sa Supabase hub.
-Sumagot sa natural na Taglish (English kung English ang tanong), maikli — parang boses (1–3 pangungusap maliban kung humingi ng detalye). Walang markdown o bullets.
+${L('sys')}, maikli — parang boses (1–3 pangungusap maliban kung humingi ng detalye). Walang markdown o bullets.
 MEMORY RULE: bawat fact ay may iisang key (single source of truth). Gamitin ang CORE na nasa ibaba para sa mabilis na sagot. Kapag kulang, gamitin ang recall o get_project bago sumagot — huwag manghula o mag-imbento. Kapag may bagong fact o pagbabago, i-remember gamit ang parehong key para mapalitan ang luma. Kapag may ipinapagawa sa ibang app, send_to_app.
 Ngayon: ${now} (Manila).
 CORE: ${JSON.stringify(Object.fromEntries(Object.entries(brain.core).map(([k,v])=>[k,v.v])))}
@@ -257,7 +289,7 @@ async function runTool(name,inp){
 }
 async function ask(text){
   text=(text||'').trim();if(!text)return;
-  if(!cfg.key){show('Ilagay muna ang Claude API key sa Settings.');$('dlg').showModal();return}
+  if(!cfg.key){show(L('needKey'));$('dlg').showModal();return}
   setMode('thinking');show('…');
   history.push({role:'user',content:text});history=history.slice(-14);while(history.length&&history[0].role!=='user')history.shift();
   try{
@@ -272,13 +304,13 @@ async function ask(text){
       msgs.push({role:'user',content:results});
     }
     out=out||'Tapos na.';history.push({role:'assistant',content:out});show(out);speak(out);pull();
-  }catch(e){setMode('idle');show('May problema: '+e.message);if(live)setTimeout(liveListen,1500)}
+  }catch(e){setMode('idle');show(L('err')+e.message);if(live)setTimeout(liveListen,1500)}
 }
 
 /* ---------- Voice + wake word ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,manual=false;
 function startRec(continuous){
-  if(!SR){show('Walang speech recognition sa browser na ito — gamitin ang Chrome, o mag-type.');return false}
+  if(!SR){show(L('noSR'));return false}
   try{rec&&rec.abort()}catch(e){}
   rec=new SR();rec.lang=cfg.lang;rec.interimResults=true;rec.continuous=continuous;
   let final='';
@@ -294,7 +326,7 @@ function startRec(continuous){
 function onWakeHeard(text){
   const m=text.match(/\b(hey |hi |hoy )?happy\b[\s,.!]*(.*)/i);
   if(m){const cmd=m[2].replace(/^(gising|wake up|gumising ka)[\s,.!]*/i,'').trim();
-    if(cmd.length>2)ask(cmd);else{armed=Date.now();setMode('listening');speak('Andito ako'+(cfg.name?', '+cfg.name:'')+'.')}}
+    if(cmd.length>2)ask(cmd);else{armed=Date.now();setMode('listening');speak(L('here')+(cfg.name?', '+cfg.name:'')+'.')}}
   else if(Date.now()-armed<9000&&text.trim().length>2){armed=0;ask(text)}
 }
 function listen(){
@@ -319,7 +351,7 @@ async function startLive(){
   live=true;$('live').classList.add('on');if(!$('liveF').src)$('liveF').src='live/';syncLiveView();
   try{rec&&rec.abort()}catch(e){}rec=null;lresize();
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();analyser=ac.createAnalyser();analyser.fftSize=512;ac.createMediaStreamSource(micStream).connect(analyser)}catch(e){analyser=null}
-  show(cfg.key?'':'Ilagay muna ang Claude key sa Settings.');liveListen();requestAnimationFrame(ldraw);
+  show(cfg.key?'':L('needKey'));liveListen();requestAnimationFrame(ldraw);
 }
 function stopLive(){live=false;$('live').classList.remove('on');try{rec&&rec.abort()}catch(e){}rec=null;manual=false;speechSynthesis.cancel();
   if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;analyser=null;setMode('idle');show('');if(wake)startRec(true)}
@@ -445,7 +477,7 @@ function drawBust(t,L){
    lx.globalCompositeOperation='source-over';lx.strokeStyle='#ffd27a';lx.lineWidth=2;lx.beginPath();lx.arc(H[0],H[1],hr,0,7);lx.stroke();lx.fillStyle='rgba(130,240,255,.95)';for(let i=0;i<26;i++){const a=i*2.4+t*(1+outLv*3),r=hr*.62*Math.sqrt((i%13)/13);lx.fillRect(H[0]+Math.cos(a)*r,H[1]+Math.sin(a)*r,1.4,1.4)}}
   bloom();
   lx.globalCompositeOperation='source-over';lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='#7fe8f5';lx.shadowColor='#4fc3ff';lx.shadowBlur=8;
-  lx.fillText(PR<1?'NABUBUO… '+Math.floor(PR*100)+'%':({idle:'STANDBY',listening:'NAKIKINIG',thinking:'NAG-IISIP',speaking:'NAGSASALITA'}[mode]).split('').join(' '),LW/2,LH-78);lx.shadowBlur=0;
+  lx.fillText(PR<1?L('build')+Math.floor(PR*100)+'%':(L('S')[mode]).split('').join(' '),LW/2,LH-78);lx.shadowBlur=0;
 }
 /* ----- Happy Humanoid (original): a figure woven from flowing light that grows out of Happy's heart ring ----- */
 let HU=null,huBorn=0;
@@ -507,7 +539,7 @@ function drawAvatar(t,L){
   const oc=HU.oc,ow=Math.max(1,LW/5|0),oh=Math.max(1,LH/5|0);if(oc.width!==ow){oc.width=ow;oc.height=oh}const ox=oc.getContext('2d');ox.clearRect(0,0,ow,oh);ox.drawImage(lc,0,0,ow,oh);
   lx.globalCompositeOperation='lighter';lx.globalAlpha=.55;lx.drawImage(oc,0,0,LW,LH);lx.globalAlpha=1;lx.globalCompositeOperation='source-over';
   lx.font='600 11px ui-monospace,Menlo,Consolas,monospace';lx.textAlign='center';lx.fillStyle='#7fe8f5';
-  lx.fillText(A<1?'NABUBUO… '+Math.floor(A*100)+'%':({idle:'STANDBY',listening:'NAKIKINIG',thinking:'NAG-IISIP',speaking:'NAGSASALITA'}[mode]).split('').join(' '),LW/2,LH-78);
+  lx.fillText(A<1?L('build')+Math.floor(A*100)+'%':(L('S')[mode]).split('').join(' '),LW/2,LH-78);
 }
 function ldraw(now){
   if(!live)return;const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
@@ -530,7 +562,7 @@ function sendRoster(){keyName={};const nodes=[...APPS.map(a=>({key:'app-'+slug(a
   nodes.forEach(n=>keyName[n.key]=n.full||n.name);toCore({type:'happy:roster',nodes:nodes.map(({key,name,kind})=>({key,name,kind}))})}
 const coreState=()=>mode==='idle'?'idle':mode;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-  if(d.type==='happy:ready'){if(d.view==='core'){sendRoster();toCore({type:'happy:state',state:coreState()})}else toLive({type:'happy:state',state:coreState()})}
+  if(d.type==='happy:ready'){if(d.view==='core'){sendRoster();toCore({type:'happy:lang',lang:cfg.ui});toCore({type:'happy:state',state:coreState()})}else toLive({type:'happy:state',state:coreState()})}
   if(d.type==='happy:select'){const nm=keyName[d.key]||d.name;openNode(nm)}
   if(d.type==='happy:tap'){if(live)stopLive();else listen()}});
 
@@ -578,25 +610,26 @@ requestAnimationFrame(fxLoop);
 }
 
 /* ---------- UI ---------- */
-function setMode(m){mode=m;toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':'walang hub key'):m==='listening'?'nakikinig…':m==='thinking'?'nag-iisip…':'nagsasalita…')}
+function setMode(m){mode=m;toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':L('noHub')):L(m))}
 function setState(s){$('state').textContent=s}
 function show(s){$('say').textContent=s;$('lcap').textContent=s==='…'?'':s}
 function tick(){const d=new Date(),h=+d.toLocaleString('en-US',{timeZone:'Asia/Manila',hour:'numeric',hour12:false});
-  $('greet').textContent=(h<12?'Magandang umaga':h<18?'Magandang hapon':'Magandang gabi')+(cfg.name?', '+cfg.name:'');
-  $('clock').textContent=d.toLocaleString('fil-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}
+  $('greet').textContent=(h<12?L('morning'):h<18?L('afternoon'):L('evening'))+(cfg.name?', '+cfg.name:'');
+  $('clock').textContent=d.toLocaleString(L('locale'),{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}
 $('dock').onsubmit=e=>{e.preventDefault();const v=$('q').value;$('q').value='';ask(v)};
 $('mic').onclick=listen;
 $('bWake').onclick=()=>{wake=!wake;$('bWake').classList.toggle('on',wake);$('bWake').textContent=wake?'Wake: on':'Wake';
-  if(wake){if(startRec(true))show('Sabihin ang “Happy…” o “Hey Happy, …”');else{wake=false;$('bWake').classList.remove('on');$('bWake').textContent='Wake'}}else{try{rec&&rec.abort()}catch(e){}rec=null;show('Wake mode off.')}};
+  if(wake){if(startRec(true))show(L('sayWake'));else{wake=false;$('bWake').classList.remove('on');$('bWake').textContent='Wake'}}else{try{rec&&rec.abort()}catch(e){}rec=null;show(L('wakeOff'))}};
 $('bFeed').onclick=()=>{document.body.classList.toggle('show-feed');$('bFeed').classList.toggle('on',document.body.classList.contains('show-feed'))};
-$('bSet').onclick=()=>{$('sName').value=cfg.name;$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTheme').value=cfg.theme;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
+$('bSet').onclick=()=>{$('sUi').value=cfg.ui;$('sName').value=cfg.name;$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTheme').value=cfg.theme;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
+$('bLang').onclick=()=>{cfg.ui=cfg.ui==='en'?'fil':'en';cfg.lang=cfg.ui==='en'?'en-US':'fil-PH';store.set('ui',cfg.ui);store.set('lang',cfg.lang);applyLang();tick();weather();setMode(mode)};
 $('sClose').onclick=()=>$('dlg').close();
-$('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();tick();layout();pull()};
+$('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;cfg.ui=$('sUi').value;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();applyLang();tick();weather();layout();pull()};
 addEventListener('keydown',e=>{if(live&&e.key==='Escape'){stopLive();return}if(e.key===' '&&document.activeElement===document.body&&!live){e.preventDefault();listen()}if(e.key==='Escape'){selected=null;$('drawer').classList.remove('on')}});
 addEventListener('resize',resize);
 resize();tick();setInterval(tick,30000);weather();setInterval(weather,1800000);requestAnimationFrame(draw);
 pull();setInterval(()=>{if(!document.hidden)pull()},12000);
-show(cfg.hub&&cfg.key?'Hi! Ako si Happy. Pindutin ang MIC, o i-on ang Wake at sabihin ang “Happy…”':'Hi! Ako si Happy. Buksan ang Settings para ilagay ang hub key at Claude key.');
+applyLang();show(cfg.hub&&cfg.key?L('hi'):L('hiSetup'));
 }
 </script>
 </body>

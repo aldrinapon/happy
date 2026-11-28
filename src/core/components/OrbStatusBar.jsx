@@ -33,11 +33,11 @@ function Waveform({ active, cx, cy, width = 200 }) {
   )
 }
 
-export default function OrbStatusBar({ state = 'idle' }) {
+export default function OrbStatusBar({ state = 'idle', hint = 'TAP THE CORE TO TALK · CLICK A NODE FOR DETAILS', labels = null }) {
   const W = 420, H = 130
   const cx = W / 2, cy = 48
   const isActive = state !== 'idle'
-  const label = state === 'listening' ? 'LISTENING' : state === 'speaking' ? 'SPEAKING' : state === 'thinking' ? 'PROCESSING' : 'STANDBY'
+  const label = (labels && labels[state]) || (state === 'listening' ? 'LISTENING' : state === 'speaking' ? 'SPEAKING' : state === 'thinking' ? 'PROCESSING' : 'STANDBY')
 
   return (
     <div style={{
@@ -76,7 +76,7 @@ export default function OrbStatusBar({ state = 'idle' }) {
             standby teaches the commands. Hidden the moment Apex is active. */}
         {!isActive && (
           <text className="sb-hint" x={cx} y={cy + 80} textAnchor="middle" fill={GOLD} fontSize="9" fontFamily="'Share Tech Mono', monospace"
-            letterSpacing="0.14em" opacity="0.32">I-TAP ANG CORE PARA MAGSALITA · I-CLICK ANG NODE PARA SA DETALYE</text>
+            letterSpacing="0.14em" opacity="0.32">{hint}</text>
         )}
       </svg>
     </div>

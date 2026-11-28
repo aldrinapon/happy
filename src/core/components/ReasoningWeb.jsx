@@ -186,6 +186,21 @@ export default function ReasoningWeb({ state = 'standby', trace = null, mode = '
         const hit = mk('circle', { cx: n.x, cy: n.y, r: Math.max(rr + 13, 17), fill: 'transparent' })
         hit.style.pointerEvents = 'all'; hit.style.cursor = 'pointer'   // 'all' captures over a transparent fill ('auto' needs visible paint)
         hit.addEventListener('click', () => onSelectRef.current && onSelectRef.current({ name: n.label, key: n.id, color: n.col }))
+        // Happy: glow when the cursor points at a ring
+        n.text = t
+        hit.addEventListener('mouseenter', () => {
+          n.hover = true
+          n.circ.setAttribute('filter', 'url(#rw-glow)'); n.circ.setAttribute('r', rr + 3.5); n.circ.setAttribute('stroke-width', 3); n.circ.setAttribute('opacity', 1)
+          n.spoke.setAttribute('stroke', P.spokeHot); n.spoke.setAttribute('stroke-width', 1.6); n.spoke.setAttribute('opacity', 0.85)
+          t.setAttribute('fill', '#ffffff'); t.style.filter = `drop-shadow(0 0 6px ${n.col})`
+          for (let q = 0; q < 4; q++) setTimeout(() => spawn(n.spoke, false), q * 110)
+        })
+        hit.addEventListener('mouseleave', () => {
+          n.hover = false
+          n.circ.removeAttribute('filter'); n.circ.setAttribute('r', rr); n.circ.setAttribute('stroke-width', n.live ? 2 : 1.3); n.circ.setAttribute('opacity', n.live ? 1 : 0.6)
+          n.spoke.setAttribute('stroke', P.spoke); n.spoke.setAttribute('stroke-width', 1); n.spoke.setAttribute('opacity', n.live ? 0.78 : 0.4)
+          t.setAttribute('fill', !n.live ? P.labelDorm : (minor ? P.labelMinor : P.label)); t.style.filter = ''
+        })
         nodesG.append(hit)
       })
       fire = (ids) => {
@@ -277,8 +292,8 @@ export default function ReasoningWeb({ state = 'standby', trace = null, mode = '
       for (let i = 0; i < allNodes.length; i++) {
         const n = allNodes[i]; if (!n.halo) continue
         const kk = (Math.sin(phase * 0.85 + n.phase) + 1) / 2
-        n.halo.setAttribute('opacity', (n.live ? 0.16 : 0.09) + (n.live ? 0.30 : 0.18) * kk)
-        n.halo.setAttribute('r', n.haloR + 2 * kk)
+        n.halo.setAttribute('opacity', n.hover ? 0.75 + 0.2 * kk : (n.live ? 0.16 : 0.09) + (n.live ? 0.30 : 0.18) * kk)
+        n.halo.setAttribute('r', n.hover ? n.haloR + 7 + 3 * kk : n.haloR + 2 * kk)
       }
       // Ambient "thinking" — a constant gentle drift of faint motes from the core out to ALL parts.
       // Denser + faster when Apex is awake (two at a time), so the whole web feels alive.

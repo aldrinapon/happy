@@ -250,6 +250,8 @@ export default function ApexWorld() {
   const [orbState, setOrbState] = useState<string>("idle");
   const [roster, setRoster] = useState<unknown[] | null>(null);
   const [trace, setTrace] = useState<{ n: number; trace: { helper: string }[] } | null>(null);
+  const [lang, setLang] = useState<string>("fil");
+  const [coreHover, setCoreHover] = useState(false);
   const traceN = useRef(0);
   const send = (m: object) => { try { window.parent.postMessage(m, window.location.origin); } catch (_) {} };
 
@@ -258,6 +260,7 @@ export default function ApexWorld() {
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return;
       const d = e.data as { type?: string; state?: string; nodes?: HappyNode[]; keys?: string[] };
       if (d.type === "happy:state" && d.state) setOrbState(d.state);
+      if (d.type === "happy:lang" && (d as { lang?: string }).lang) setLang((d as { lang: string }).lang);
       if (d.type === "happy:roster" && Array.isArray(d.nodes)) setRoster(buildRoster(d.nodes));
       if (d.type === "happy:fire" && Array.isArray(d.keys)) { traceN.current += 1; setTrace({ n: traceN.current, trace: d.keys.map((k) => ({ helper: k })) }); }
     };
@@ -288,7 +291,7 @@ export default function ApexWorld() {
       )}
       <div aria-hidden="true" style={{
         position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", mixBlendMode: "screen",
-        background: `radial-gradient(circle at 50% 42%, rgba(13,210,255,${orbState === "speaking" ? 0.30 : 0.18}) 0%, rgba(13,170,228,0.08) 30%, rgba(8,17,31,0) 62%)`,
+        background: `radial-gradient(circle at 50% 42%, rgba(13,210,255,${orbState === "speaking" ? 0.30 : coreHover ? 0.34 : 0.18}) 0%, rgba(13,170,228,0.08) 30%, rgba(8,17,31,0) 62%)`,
         transition: "background 0.6s ease",
       }} />
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 2, pointerEvents: "none" }}>
@@ -304,9 +307,10 @@ export default function ApexWorld() {
       </div>
       <div role="button" tabIndex={0} aria-label="Happy core - kausapin" onClick={() => send({ type: "happy:tap" })}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); send({ type: "happy:tap" }); } }}
-        onMouseDown={(e) => e.preventDefault()}
-        style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(340px, 36vw)", height: "min(340px, 36vw)", borderRadius: "50%", zIndex: 4, cursor: "pointer", background: "transparent", border: "none" }} />
-      <OrbStatusBar state={orbState} />
+        onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setCoreHover(true)} onMouseLeave={() => setCoreHover(false)}
+        style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(340px, 36vw)", height: "min(340px, 36vw)", borderRadius: "50%", zIndex: 4, cursor: "pointer", background: coreHover ? "radial-gradient(circle, rgba(255,200,110,0.10) 40%, rgba(255,190,90,0.22) 58%, rgba(255,190,90,0) 70%)" : "transparent", boxShadow: coreHover ? "0 0 60px 6px rgba(255,196,90,0.35), inset 0 0 40px rgba(255,196,90,0.25)" : "none", transition: "box-shadow .3s, background .3s", border: "none" }} />
+      <OrbStatusBar state={orbState} hint={lang === "en" ? "TAP THE CORE TO TALK · CLICK A NODE FOR DETAILS" : "I-TAP ANG CORE PARA MAGSALITA · I-CLICK ANG NODE PARA SA DETALYE"}
+        {...({ labels: lang === "en" ? null : { idle: "STANDBY", listening: "NAKIKINIG", thinking: "NAG-IISIP", speaking: "NAGSASALITA" } } as object)} />
     </div>
   );
 }
