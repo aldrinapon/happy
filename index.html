@@ -476,7 +476,6 @@ function drawAvatar(t,L){
   g=lx.createRadialGradient(heart[0],heart[1],0,heart[0],heart[1],s*.5);g.addColorStop(0,`rgba(255,190,80,${.22+outLv*.35})`);g.addColorStop(.35,'rgba(40,200,220,.07)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(0,0,LW,LH);
   const mind=mode==='thinking'?.35+.25*Math.sin(t*5):.12+inLv*.2;g=lx.createRadialGradient(head.c[0],head.c[1]-head.ry*.25,0,head.c[0],head.c[1]-head.ry*.25,head.rx*1.1);g.addColorStop(0,`rgba(255,200,110,${mind})`);g.addColorStop(1,'rgba(255,160,60,0)');lx.fillStyle=g;lx.fillRect(head.c[0]-head.rx*1.2,head.c[1]-head.ry*1.4,head.rx*2.4,head.ry*2.4);
   const speed=mode==='speaking'?2.4+outLv*2.5:mode==='thinking'?1.7:mode==='listening'?.5:.9;
-  strands.forEach((st,i)=>{const n=Math.floor(st.length*ease(A*1.2-.4));if(n<2)return;lx.beginPath();for(let k=0;k<n;k++){const sw=Math.sin(t*.8+i+k*.12)*k*.22;k?lx.lineTo(st[k][0]+sw,st[k][1]):lx.moveTo(st[k][0],st[k][1])}lx.strokeStyle='rgba(120,230,240,.22)';lx.lineWidth=1;lx.stroke()});
   if(A>.6){const al=Math.min(1,(A-.6)/.4);mer.forEach((m,i)=>{poly(m);lx.strokeStyle=`rgba(${Math.abs(i-5)<2?'255,205,130':'110,225,240'},${.18*al})`;lx.lineWidth=1;lx.stroke()})}
   if(A>.75){const al=Math.min(1,(A-.75)/.25)*(.7+inLv*.6);outlines.forEach(ol=>{poly(ol);lx.strokeStyle=`rgba(60,210,230,${.12*al})`;lx.lineWidth=12;lx.stroke();lx.strokeStyle=`rgba(190,250,255,${.8*al})`;lx.lineWidth=1.4;lx.stroke()})}
   const wave=(t*speed*.25)%1.2;
