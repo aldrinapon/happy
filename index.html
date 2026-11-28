@@ -426,10 +426,6 @@ function drawBust(t,L){
     lx.lineWidth=1.1;lx.stroke()}
   poly(A.head);lx.closePath();lx.strokeStyle=`rgba(70,170,255,${.35+inLv*.4})`;lx.lineWidth=10+inLv*8;lx.stroke();lx.strokeStyle='rgba(140,220,255,.95)';lx.lineWidth=2.2;lx.stroke();
   A.rim.forEach(([x,y,p])=>{lx.fillStyle=`rgba(130,210,255,${.4+.4*Math.sin(t*2+p)})`;lx.fillRect(x,y,1.8,1.8)});
-  for(let i=0;i<60;i++){const a=Math.PI*(1.1+rnd(i+50)*.8),life=((t*.25+rnd(i+60))%1),x=hx+Math.cos(a)*hrx*(1.1+life*.6),y=hy+Math.sin(a)*hry*(1.05+life*.5)-life*hry*.4;lx.fillStyle=`rgba(140,220,255,${(1-life)*.7})`;lx.fillRect(x,y,1.6,1.6)}
-  A.hair.forEach(([x,y,z,p])=>{lx.fillStyle=`rgba(110,200,255,${.35+.4*Math.abs(Math.sin(t*1.2+p))})`;lx.fillRect(x+Math.sin(t+p)*1.5,y+Math.cos(t*.8+p)*1.5,z,z)});
-  A.glitch.forEach(([x,y,w,p])=>{const on=Math.sin(t*3+p)>.2;if(on){lx.fillStyle='rgba(120,210,255,.55)';lx.fillRect(x+Math.sin(t*7+p)*4,y,w,1.6)}});
-  A.strands.forEach((st,i)=>{lx.beginPath();st.forEach(([x,y],k)=>{const sw=Math.sin(t*.9+i+k*.2)*k*.28;k?lx.lineTo(x+sw,y):lx.moveTo(x,y)});lx.strokeStyle='rgba(130,220,255,.35)';lx.lineWidth=1;lx.stroke()});
   {const vy=hy-hry*.02,vw=hrx*(mode==='listening'?.8:.68),va=mode==='listening'?.95:mode==='thinking'?(Math.sin(t*9)>0?.85:.15):.4;let vg=lx.createLinearGradient(hx-vw,0,hx+vw,0);vg.addColorStop(0,'rgba(80,230,240,0)');vg.addColorStop(.5,`rgba(200,250,255,${va})`);vg.addColorStop(1,'rgba(80,230,240,0)');lx.fillStyle=vg;lx.fillRect(hx-vw,vy-1.6,vw*2,3.2)}
   lx.restore();
   lx.globalCompositeOperation='lighter';
