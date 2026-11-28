@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<title>Happy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, alive, personal — a private mission-control for one maker
+   IDEA: a living core; every app & project is a node wired into it
+   PICTURE: full-bleed canvas orb with swirling light ribbons, project nodes orbiting
+   COLOUR+TYPE: deep night violet, ember orange core, cyan for done; Sora + Inter
+   LAYOUT: canvas fills screen; feed left, detail drawer right, voice dock bottom */
+:root{--bg:#0b0716;--ink:#ece6ff;--mute:#9b90bd;--line:#2a2145;--glass:rgba(22,15,42,.72);--ember:#ff9a3c;--violet:#a67cff;--cyan:#55e3ff;--pink:#ff6fb5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 45%,#1d1236 0,#0b0716 65%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;cursor:default}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;pointer-events:none}
+.brand h1{font:700 30px/1 Sora,sans-serif;margin:0;letter-spacing:.5px}
+.brand p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.tools{display:flex;gap:8px;pointer-events:auto}
+button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;backdrop-filter:blur(10px)}
+button:hover{border-color:var(--violet)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.panel{position:fixed;background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);padding:14px}
+#feed{left:18px;top:96px;bottom:110px;width:300px;overflow:auto}
+#feed h2,#drawer h2{font:500 14px Sora,sans-serif;margin:0 0 10px;color:var(--mute)}
+.msg{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.msg b{color:var(--violet);font-weight:500}.msg time{color:var(--mute);font-size:12px;float:right}
+.msg div{color:#d6cdf2;overflow-wrap:anywhere}
+#drawer{right:18px;top:96px;width:330px;max-height:calc(100% - 210px);overflow:auto;display:none}
+#drawer.on{display:block}
+#drawer h3{font:700 20px/1.2 Sora,sans-serif;margin:0 0 6px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);margin:0 4px 6px 0}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:8px 0 12px}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ember),var(--pink))}
+#drawer ul{padding-left:18px;margin:6px 0}
+#dock{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(680px,calc(100% - 24px));display:flex;gap:8px;align-items:center;padding:8px}
+#mic{width:52px;height:52px;border-radius:50%;padding:0;flex:none;font-size:13px;background:linear-gradient(135deg,#ff9a3c,#ff4f9a);border:0;color:#1a0b14;font-weight:700}
+#mic.on{box-shadow:0 0 0 6px rgba(255,111,181,.25),0 0 30px #ff6fb5}
+#q{flex:1;font:16px Inter,sans-serif;color:var(--ink);background:transparent;border:0;min-height:44px;padding:0 8px}
+#q::placeholder{color:var(--mute)}
+#say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);width:min(680px,calc(100% - 24px));text-align:center;font:300 18px/1.45 Sora,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;max-height:30vh;overflow:hidden}
+#state{font-size:12px;color:var(--ember);letter-spacing:.5px}
+dialog{background:#150e2a;color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(460px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+dialog input,dialog select{width:100%;font:16px Inter,sans-serif;background:#0b0716;color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+dialog small{color:var(--mute);display:block;margin-top:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.hide-feed #feed{display:none}
+@media(max-width:820px){#feed{display:none}.show-feed #feed{display:block;width:auto;right:18px;bottom:180px;top:96px;z-index:3}#drawer{left:12px;right:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 90px);max-height:45vh;z-index:4}.brand h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Happy core and your projects"></canvas>
+<div class="top">
+  <div class="brand"><h1>Happy</h1><p id="clock"></p><div id="state">offline</div></div>
+  <div class="tools">
+    <button id="bView" title="Orb o graph view">Graph</button>
+    <button id="bFeed">Feed</button>
+    <button id="bSet">Settings</button>
+  </div>
+</div>
+<aside id="feed" class="panel"><h2>Live mula sa hub</h2><div id="feedList"><div class="msg">Ilagay ang hub key sa Settings para kumonekta.</div></div></aside>
+<aside id="drawer" class="panel" aria-live="polite"></aside>
+<div id="say" aria-live="polite"></div>
+<form id="dock" class="panel">
+  <button type="button" id="mic" aria-label="Kausapin si Happy">MIC</button>
+  <input id="q" autocomplete="off" placeholder="Kausapin si Happy… (hal. “ano status ng Lu?”)">
+  <button type="submit">Send</button>
+</form>
+<dialog id="dlg">
+  <h2 style="font:700 20px Sora;margin:0">Settings ni Happy</h2>
+  <label for="sHub">Hub key (Supabase MIYA)</label><input id="sHub" type="password" autocomplete="off">
+  <label for="sKey">Claude API key</label><input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+  <label for="sModel">Model</label><input id="sModel">
+  <label for="sLang">Boses / wika</label>
+  <select id="sLang"><option value="fil-PH">Filipino / Taglish</option><option value="en-US">English</option></select>
+  <label><input type="checkbox" id="sTalk" style="width:auto;min-height:0"> Magsalita si Happy (text-to-speech)</label>
+  <small>Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.</small>
+  <div class="row"><button type="button" id="sClose">Cancel</button><button type="button" id="sSave" style="border-color:var(--ember)">Save</button></div>
+</dialog>
+<script>
+{
+const SB='https://nmcctkyttmlcyoxojfak.supabase.co/rest/v1/';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tY2N0a3l0dG1sY3lveG9qZmFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDc5MDIsImV4cCI6MjExMDUyMzkwMn0.lgK_VJLK66uw-rQXDDrW3f7f8qjKp4kDBbGq-91GHFM';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('happy.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('happy.'+k,JSON.stringify(v))}catch(e){}}};
+const cfg={hub:store.get('hub',''),key:store.get('key',''),model:store.get('model','claude-haiku-5-5'),lang:store.get('lang','fil-PH'),talk:store.get('talk',true)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let projects=[],messages=[],memory=[],lastId=0,mode='idle',view=store.get('view','graph'),history=[],selected=null;
+
+/* ---------- Supabase hub ---------- */
+const H=()=>({apikey:ANON,Authorization:'Bearer '+ANON,'x-hub-key':cfg.hub,'Content-Type':'application/json'});
+async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H(),...(opt.headers||{})}});if(!r.ok)throw new Error('Hub '+r.status+': '+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
+async function pull(){
+  if(!cfg.hub){setState('walang hub key');return}
+  try{
+    const st=await sb('hub_state?select=app,data,updated_at');
+    const m=st.find(x=>x.app==='marcus');projects=(m&&m.data.projects)||[];
+    const h=st.find(x=>x.app==='happy');memory=(h&&h.data.memory)||[];
+    const ms=await sb('hub_messages?select=*&order=id.desc&limit=40');
+    const fresh=ms.filter(x=>x.id>lastId);
+    if(lastId&&fresh.length)fresh.forEach(x=>spark(x.project||x.from_app));
+    if(ms.length)lastId=Math.max(lastId,ms[0].id);
+    messages=ms;renderFeed();layout();setState(mode==='idle'?'online · '+projects.length+' projects':mode);
+    if(selected)openNode(selected);
+  }catch(e){setState('hub error');console.warn(e)}
+}
+async function post(to_app,kind,body,project,data){
+  return sb('hub_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({from_app:'happy',to_app,kind,body,project:project||null,data:data||null})});
+}
+async function saveMemory(){
+  return sb('hub_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({app:'happy',data:{memory,updated:new Date().toISOString()},updated_at:new Date().toISOString()})});
+}
+function ago(t){const s=(Date.now()-new Date(t))/1000;return s<60?'ngayon':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'}
+function renderFeed(){
+  $('feedList').innerHTML=messages.slice(0,30).map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)} → ${esc(m.to_app)}</b>${m.project?` · ${esc(m.project)}`:''}<div>${esc((m.body||'').slice(0,220))}</div></div>`).join('')||'<div class="msg">Wala pang laman ang hub.</div>';
+}
+
+/* ---------- Canvas: orb + nodes ---------- */
+const cv=$('c'),cx=cv.getContext('2d');let W=0,Hh=0,dpr=1,nodes=[],sparks=[],t0=performance.now(),amp=0,ampT=0;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;cx.setTransform(dpr,0,0,dpr,0,0);layout()}
+const colorFor=s=>/complete|done/i.test(s)?'#55e3ff':/review/i.test(s)?'#a67cff':/hold|pause/i.test(s)?'#6b6390':'#ff9a3c';
+function center(){return{x:W/2,y:Hh*(W<820?.42:.5)}}
+function layout(){
+  const c=center(),n=projects.length||1,rx=Math.min(W*.36,460),ry=Math.min(Hh*.3,300);
+  nodes=projects.map((p,i)=>{const a=-Math.PI/2+i/n*Math.PI*2;return{p,a,x:c.x+Math.cos(a)*rx,y:c.y+Math.sin(a)*ry,r:6+(p.progress||0)/100*6,col:colorFor(p.status||'')}});
+}
+function spark(name){const nd=nodes.find(n=>name&&(n.p.name||'').toLowerCase().includes(String(name).toLowerCase().split(/[\s(-]/)[0]));sparks.push({nd,t:0});amp=Math.max(amp,.6)}
+function draw(now){
+  const t=(now-t0)/1000,c=center();cx.clearRect(0,0,W,Hh);
+  ampT=mode==='speaking'?.55+.45*Math.abs(Math.sin(t*9)):mode==='listening'?.5:mode==='thinking'?.35:.12;amp+=(ampT-amp)*.08;
+  const R=view==='orb'?Math.min(W,Hh)*.17:Math.min(W,Hh)*.085;
+  if(view==='graph'){
+    nodes.forEach(n=>{const g=cx.createLinearGradient(c.x,c.y,n.x,n.y);g.addColorStop(0,'rgba(255,154,60,.55)');g.addColorStop(1,n.col+'55');cx.strokeStyle=g;cx.lineWidth=1;cx.beginPath();cx.moveTo(c.x,c.y);cx.quadraticCurveTo((c.x+n.x)/2+Math.sin(t+n.a)*14,(c.y+n.y)/2,n.x,n.y);cx.stroke()});
+    sparks=sparks.filter(s=>(s.t+=.012)<1);sparks.forEach(s=>{const n=s.nd;if(!n)return;const x=c.x+(n.x-c.x)*s.t,y=c.y+(n.y-c.y)*s.t;cx.fillStyle='#fff';cx.shadowColor='#ff6fb5';cx.shadowBlur=16;cx.beginPath();cx.arc(x,y,3,0,7);cx.fill();cx.shadowBlur=0});
+  }
+  // ribbons
+  cx.globalCompositeOperation='lighter';
+  for(let k=0;k<7;k++){cx.beginPath();const ph=t*(.25+k*.04)+k;for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,rr=R*(1.45+.35*Math.sin(a*3+ph)+amp*.5*Math.sin(a*5-ph*2));const x=c.x+Math.cos(a+ph*.3)*rr,y=c.y+Math.sin(a+ph*.3)*rr*.82;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle=k%2?'rgba(166,124,255,.22)':'rgba(255,111,181,.16)';cx.lineWidth=1.4;cx.stroke()}
+  // core glow
+  let g=cx.createRadialGradient(c.x,c.y,0,c.x,c.y,R*1.4);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(255,190,120,.8)');g.addColorStop(.6,'rgba(255,120,60,.25)');g.addColorStop(1,'rgba(120,60,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,c.y,R*(1.4+amp*.25),0,7);cx.fill();
+  cx.strokeStyle='rgba(255,154,60,.9)';cx.lineWidth=3+amp*4;cx.shadowColor='#ff9a3c';cx.shadowBlur=30;cx.beginPath();cx.arc(c.x,c.y,R*(.95+amp*.08),0,7);cx.stroke();cx.shadowBlur=0;
+  for(let i=0;i<60;i++){const a=i*2.399+t*.6,d=R*.75*Math.sqrt((i*37%60)/60);cx.fillStyle='rgba(255,230,200,.7)';cx.fillRect(c.x+Math.cos(a)*d,c.y+Math.sin(a)*d,1.6,1.6)}
+  cx.globalCompositeOperation='source-over';
+  if(view==='graph'){
+    cx.font='500 12px Inter,sans-serif';cx.textAlign='center';
+    nodes.forEach(n=>{const on=selected&&selected===n.p.name;cx.fillStyle=n.col;cx.shadowColor=n.col;cx.shadowBlur=on?24:12;cx.beginPath();cx.arc(n.x,n.y,n.r+(on?3:0),0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(n.x,n.y,n.r+5,-Math.PI/2,-Math.PI/2+(n.p.progress||0)/100*Math.PI*2);cx.stroke();
+      const lbl=(n.p.name||'').replace(/\s*\(.*\)/,'');const short=W<600&&lbl.length>16?lbl.slice(0,15)+'…':lbl;const below=n.y>c.y;cx.fillStyle='#ece6ff';cx.fillText(short,n.x,n.y+(below?n.r+20:-n.r-10))});
+  }
+  requestAnimationFrame(draw);
+}
+cv.addEventListener('click',e=>{if(view!=='graph')return;const n=nodes.find(n=>Math.hypot(n.x-e.clientX,n.y-e.clientY)<n.r+14);if(n)openNode(n.p.name);else{selected=null;$('drawer').classList.remove('on')}});
+function openNode(name){
+  const p=projects.find(x=>x.name===name);if(!p)return;selected=name;
+  const key=(p.name||'').toLowerCase().split(/[\s(]/)[0];
+  const rel=messages.filter(m=>(m.project||'').toLowerCase().includes(key)||(m.body||'').toLowerCase().includes(key)).slice(0,6);
+  $('drawer').innerHTML=`<h2>Project</h2><h3>${esc(p.name)}</h3><span class="chip" style="border-color:${colorFor(p.status||'')}">${esc(p.status||'')}</span><span class="chip">${esc(p.category||'')}</span><span class="chip">${esc(p.priority||'')}</span>${p.due?`<span class="chip">due ${esc(p.due)}</span>`:''}
+  <div class="bar"><i style="width:${Math.max(0,Math.min(100,+p.progress||0))}%"></i></div><div style="font-size:13px;color:var(--mute)">${esc(p.progress||0)}% tapos${p.repo?' · '+esc(p.repo):''}</div>
+  ${p.open_steps&&p.open_steps.length?`<h2 style="margin-top:12px">Susunod na gagawin</h2><ul>${p.open_steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+  ${p.last_log?`<h2 style="margin-top:12px">Huling update</h2><div style="font-size:13px">${esc(p.last_log)}</div>`:''}
+  ${rel.length?`<h2 style="margin-top:12px">Sa hub</h2>${rel.map(m=>`<div class="msg"><time>${esc(ago(m.created_at))}</time><b>${esc(m.from_app)}</b><div>${esc((m.body||'').slice(0,160))}</div></div>`).join('')}`:''}
+  <div class="row" style="justify-content:flex-start"><button type="button" id="askP">Tanungin si Happy tungkol dito</button></div>`;
+  $('drawer').classList.add('on');$('askP').onclick=()=>ask('Ano ang status at susunod na hakbang ng '+p.name+'?');
+}
+
+/* ---------- Brain (Claude) ---------- */
+const TOOLS=[
+ {name:'send_to_app',description:'Magpadala ng mensahe o update sa isa sa apps ni user sa pamamagitan ng Supabase hub. to_app: marcus (project tracker), lu (voice assistant), miya (money tracker), o all. kind: chat, task, project_update, reminder.',input_schema:{type:'object',properties:{to_app:{type:'string',enum:['marcus','lu','miya','all']},kind:{type:'string',enum:['chat','task','project_update','reminder']},project:{type:'string',description:'Eksaktong pangalan ng project kung meron'},body:{type:'string'}},required:['to_app','kind','body']}},
+ {name:'remember',description:'I-save ang isang mahalagang fact, desisyon o idea sa long-term memory ni Happy (nakikita rin ng ibang apps).',input_schema:{type:'object',properties:{note:{type:'string'}},required:['note']}},
+ {name:'forget',description:'Burahin ang isang memory note gamit ang index nito (0-based) sa listahan.',input_schema:{type:'object',properties:{index:{type:'integer'}},required:['index']}}
+];
+function systemPrompt(){
+  const now=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'full',timeStyle:'short'});
+  return `Ikaw si Happy — ang central brain at memory ng lahat ng apps at projects ng user (MARCUS project tracker, Lu voice assistant, MIYA money tracker, mga client at dev projects). Konektado ka sa Supabase hub: nababasa mo ang project list at mga mensahe ng ibang apps, at nakakapagpadala ka pabalik.
+Sumagot sa natural na Taglish (o English kung English ang tanong), maikli at malinaw — parang kinakausap sa boses (1–4 pangungusap maliban kung humingi ng detalye). Walang markdown, walang bullet symbols.
+Gamitin ang tools kapag may ipinapagawa: send_to_app para mag-update o mag-utos sa ibang app, remember para sa importanteng impormasyon. Huwag mag-imbento ng datos na wala sa context.
+Ngayon: ${now} (Manila).
+PROJECTS (galing MARCUS): ${JSON.stringify(projects).slice(0,9000)}
+MEMORY ni Happy: ${JSON.stringify(memory.map((m,i)=>i+': '+m.note))}
+HULING HUB MESSAGES: ${JSON.stringify(messages.slice(0,20).map(m=>({at:m.created_at,from:m.from_app,to:m.to_app,kind:m.kind,project:m.project,body:(m.body||'').slice(0,300)})))}`;
+}
+async function claude(msgs){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify({model:cfg.model,max_tokens:700,system:systemPrompt(),tools:TOOLS,messages:msgs})});
+  if(!r.ok)throw new Error('Claude '+r.status+': '+(await r.text()).slice(0,160));return r.json();
+}
+async function runTool(name,inp){
+  if(name==='send_to_app'){await post(inp.to_app,inp.kind,inp.body,inp.project);spark(inp.project||inp.to_app);return 'Naipadala sa '+inp.to_app+'.'}
+  if(name==='remember'){memory.push({t:Date.now(),note:inp.note});memory=memory.slice(-200);await saveMemory();return 'Na-save.'}
+  if(name==='forget'){if(memory[inp.index]){memory.splice(inp.index,1);await saveMemory();return 'Nabura.'}return 'Walang ganyang index.'}
+  return 'Unknown tool';
+}
+async function ask(text){
+  text=(text||'').trim();if(!text)return;
+  if(!cfg.key){show('Ilagay muna ang Claude API key sa Settings.');$('dlg').showModal();return}
+  setMode('thinking');show('…');
+  history.push({role:'user',content:text});history=history.slice(-14);while(history.length&&history[0].role!=='user')history.shift();
+  try{
+    let msgs=history.slice(),out='';
+    for(let step=0;step<5;step++){
+      const res=await claude(msgs);
+      const said=res.content.filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();if(said)out=said;
+      const uses=res.content.filter(b=>b.type==='tool_use');
+      if(res.stop_reason!=='tool_use'||!uses.length)break;
+      msgs.push({role:'assistant',content:res.content});
+      const results=[];for(const u of uses){let r;try{r=await runTool(u.name,u.input)}catch(e){r='Error: '+e.message}results.push({type:'tool_result',tool_use_id:u.id,content:r})}
+      msgs.push({role:'user',content:results});
+    }
+    out=out||'Tapos na.';history.push({role:'assistant',content:out});
+    show(out);speak(out);pull();
+  }catch(e){setMode('idle');show('May problema: '+e.message)}
+}
+
+/* ---------- Voice ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function listen(){
+  if(!SR){show('Walang speech recognition sa browser na ito — mag-type na lang, o gamitin ang Chrome.');return}
+  if(rec){rec.stop();return}
+  speechSynthesis.cancel();rec=new SR();rec.lang=cfg.lang;rec.interimResults=true;rec.continuous=false;
+  let final='';setMode('listening');$('mic').classList.add('on');
+  rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)final=s}show(s)};
+  rec.onerror=e=>{show('Mic: '+e.error)};
+  rec.onend=()=>{rec=null;$('mic').classList.remove('on');if(final)ask(final);else setMode('idle')};
+  rec.start();
+}
+function speak(text){
+  if(!cfg.talk||!('speechSynthesis' in window)){setMode('idle');return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const vs=speechSynthesis.getVoices();
+  u.voice=vs.find(v=>v.lang.replace('_','-').startsWith(cfg.lang))||vs.find(v=>/fil|tl/i.test(v.lang))||vs.find(v=>/en/i.test(v.lang)&&/female|samantha|zira|google/i.test(v.name))||null;
+  u.lang=u.voice?u.voice.lang:cfg.lang;u.rate=1.03;u.onstart=()=>setMode('speaking');u.onend=u.onerror=()=>setMode('idle');speechSynthesis.speak(u);
+}
+
+/* ---------- UI ---------- */
+function setMode(m){mode=m;setState(m==='idle'?'online · '+projects.length+' projects':m==='listening'?'nakikinig…':m==='thinking'?'nag-iisip…':'nagsasalita…')}
+function setState(s){$('state').textContent=s}
+function show(s){$('say').textContent=s}
+function tick(){$('clock').textContent=new Date().toLocaleString('fil-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}
+$('dock').onsubmit=e=>{e.preventDefault();const v=$('q').value;$('q').value='';ask(v)};
+$('mic').onclick=listen;
+$('bView').onclick=()=>{view=view==='graph'?'orb':'graph';store.set('view',view);$('bView').textContent=view==='graph'?'Orb':'Graph';if(view==='orb')$('drawer').classList.remove('on')};
+$('bView').textContent=view==='graph'?'Orb':'Graph';
+$('bFeed').onclick=()=>{const small=innerWidth<=820;document.body.classList.toggle(small?'show-feed':'hide-feed')};
+$('bSet').onclick=()=>{$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
+$('sClose').onclick=()=>$('dlg').close();
+$('sSave').onclick=()=>{cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.talk=$('sTalk').checked;for(const k in cfg)store.set(k,cfg[k]);$('dlg').close();pull()};
+addEventListener('keydown',e=>{if(e.key===' '&&document.activeElement===document.body){e.preventDefault();listen()}if(e.key==='Escape'){selected=null;$('drawer').classList.remove('on')}});
+addEventListener('resize',resize);
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+resize();tick();setInterval(tick,30000);requestAnimationFrame(draw);
+pull();setInterval(()=>{if(!document.hidden)pull()},12000);
+show(cfg.hub&&cfg.key?'Hi! Ako si Happy. Pindutin ang mic o mag-type.':'Hi! Ako si Happy. Buksan ang Settings para ilagay ang hub key at Claude key.');
+}
+</script>
+</body>
+</html>
