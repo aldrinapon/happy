@@ -273,10 +273,53 @@ NOTE KEYS (gamitin ang recall para sa laman): ${JSON.stringify(Object.keys(brain
 PROJECTS: ${JSON.stringify(projects.map(p=>({name:p.name,status:p.status,progress:p.progress,due:p.due,next:(p.open_steps||[]).slice(0,2)})))}
 HULING HUB MESSAGES: ${JSON.stringify(messages.slice(0,8).map(m=>({at:m.created_at,from:m.from_app,to:m.to_app,project:m.project,body:(m.body||'').slice(0,200)})))}`;
 }
-async function claude(msgs){
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify({model:cfg.model,max_tokens:700,system:systemPrompt(),tools:TOOLS,messages:msgs})});
-  if(!r.ok)throw new Error('Claude '+r.status+': '+(await r.text()).slice(0,160));return r.json();
+const MODEL_FALLBACKS=['claude-haiku-5-5','claude-haiku-4-5','claude-sonnet-4-5'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class HappyErr extends Error{constructor(kind,msg,status){super(msg);this.kind=kind;this.status=status}}
+// keep only blocks the API accepts back from us (no thinking blocks, no empty text)
+const cleanBlocks=c=>(Array.isArray(c)?c:[]).filter(b=>b&&(b.type==='tool_use'||(b.type==='text'&&b.text&&b.text.trim()))).map(b=>b.type==='text'?{type:'text',text:b.text}:{type:'tool_use',id:b.id,name:b.name,input:b.input||{}});
+let noThinkingParam=false;
+async function claudeOnce(msgs,model){
+  const body={model,max_tokens:900,system:systemPrompt(),tools:TOOLS,messages:msgs};if(!noThinkingParam)body.thinking={type:'disabled'};
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){throw new HappyErr('network',e.message,0)}
+  if(r.ok)return r.json();
+  let j={};const txt=await r.text();try{j=JSON.parse(txt)}catch(e){}
+  const et=(j.error&&j.error.type)||'',em=((j.error&&j.error.message)||txt||'').toString();
+  if(r.status===401||et==='authentication_error')throw new HappyErr('auth',em,401);
+  if(r.status===403||et==='permission_error')throw new HappyErr('perm',em,403);
+  if(r.status===404||et==='not_found_error')throw new HappyErr('model',em,404);
+  if(r.status===429||et==='rate_limit_error')throw new HappyErr('rate',em,429);
+  if(r.status===529||et==='overloaded_error'||r.status>=500)throw new HappyErr('busy',em,r.status);
+  if(/credit balance|billing|purchase credits/i.test(em))throw new HappyErr('credit',em,r.status);
+  if(/thinking/i.test(em)&&/(signature|extra inputs|not permitted|unexpected|disabled|type)/i.test(em))throw new HappyErr('thinking',em,r.status);
+  if(/model/i.test(em)&&/(not found|invalid|does not exist|not supported)/i.test(em))throw new HappyErr('model',em,r.status);
+  throw new HappyErr('bad',em,r.status);
 }
+async function claude(msgs){
+  const models=[cfg.model,...MODEL_FALLBACKS.filter(m=>m!==cfg.model)];let last;
+  for(const model of models){
+    for(let attempt=0;attempt<4;attempt++){
+      try{const res=await claudeOnce(msgs,model);if(model!==cfg.model){console.warn('Happy: switched model to',model);cfg.model=model;store.set('model',model)}return res}
+      catch(e){last=e;console.warn('Happy/Claude',e.kind,e.status,e.message);
+        if(e.kind==='rate'||e.kind==='busy'||e.kind==='network'){if(attempt<3){await sleep([1200,3000,7000][attempt]);continue}break}
+        if(e.kind==='thinking'){if(!noThinkingParam&&/extra inputs|not permitted|unexpected/i.test(e.message)){noThinkingParam=true;continue}
+          msgs=msgs.map(m=>m.role==='assistant'&&Array.isArray(m.content)?{...m,content:cleanBlocks(m.content)}:m);if(attempt<1)continue;throw e}
+        if(e.kind==='model')break;   // try the next model
+        throw e}}
+    if(last&&last.kind!=='model'&&last.kind!=='rate'&&last.kind!=='busy')break}
+  throw last||new HappyErr('bad','unknown',0);
+}
+function friendly(e){const en=cfg.ui==='en',k=e&&e.kind;
+  const M={auth:en?'Your Claude API key was rejected. Please check it in Settings.':'Hindi tinanggap ang Claude API key. Pakicheck sa Settings.',
+   perm:en?'This API key isn’t allowed to use that model. Try another model in Settings.':'Hindi pinapayagan ng key na ito ang model. Subukan ang ibang model sa Settings.',
+   model:en?'That model isn’t available. I tried the backups too — please set a model in Settings.':'Hindi available ang model. Sinubukan ko na rin ang mga backup — pakipalitan ang model sa Settings.',
+   rate:en?'Claude is getting too many requests right now. Please try again in a minute.':'Masyadong maraming request kay Claude ngayon. Subukan ulit pagkalipas ng isang minuto.',
+   busy:en?'Claude is busy right now. I retried a few times — please try again shortly.':'Busy si Claude ngayon. Ilang beses kong sinubukan ulit — subukan mo ulit maya-maya.',
+   credit:en?'Your Anthropic account is out of credits. Add credits in the Console → Billing.':'Ubos na ang credits ng Anthropic account mo. Mag-add sa Console → Billing.',
+   network:en?'I can’t reach Claude — check your internet connection.':'Hindi ko maabot si Claude — pakicheck ang internet.',
+   thinking:en?'I hit a conversation-format problem, so I reset our chat. Please ask again.':'Nagka-problema sa format ng usapan kaya ni-reset ko ang chat. Pakitanong ulit.'};
+  return M[k]||((en?'Something went wrong: ':'May problema: ')+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,120))}
 async function runTool(name,inp){
   if(name==='remember'){const k=String(inp.key).trim().toLowerCase();delete brain.core[k];delete brain.notes[k];(inp.core?brain.core:brain.notes)[k]={v:inp.value,t:Date.now()};await saveBrain();spark('Memory');return 'Na-save: '+k}
   if(name==='forget'){const k=String(inp.key).trim().toLowerCase();const had=k in brain.core||k in brain.notes;delete brain.core[k];delete brain.notes[k];if(had)await saveBrain();return had?'Nabura.':'Walang ganyang key.'}
@@ -295,16 +338,19 @@ async function ask(text){
   try{
     let msgs=history.slice(),out='';
     for(let step=0;step<6;step++){
-      const res=await claude(msgs);
-      const said=res.content.filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();if(said)out=said;
-      const uses=res.content.filter(b=>b.type==='tool_use');
+      const res=await claude(msgs);const content=Array.isArray(res&&res.content)?res.content:[];
+      const said=content.filter(b=>b.type==='text').map(b=>b.text).join(' ').trim();if(said)out=said;
+      const uses=content.filter(b=>b.type==='tool_use');
       if(res.stop_reason!=='tool_use'||!uses.length)break;
-      msgs.push({role:'assistant',content:res.content});
-      const results=[];for(const u of uses){let r;try{r=await runTool(u.name,u.input)}catch(e){r='Error: '+e.message}results.push({type:'tool_result',tool_use_id:u.id,content:r})}
+      msgs.push({role:'assistant',content:cleanBlocks(content)});
+      const results=[];for(const u of uses){let r;try{r=String(await runTool(u.name,u.input||{}))}catch(e){r='Error: '+e.message}results.push({type:'tool_result',tool_use_id:u.id,content:r||'ok'})}
       msgs.push({role:'user',content:results});
     }
-    out=out||'Tapos na.';history.push({role:'assistant',content:out});show(out);speak(out);pull();
-  }catch(e){setMode('idle');show(L('err')+e.message);if(live)setTimeout(liveListen,1500)}
+    out=out||(cfg.ui==='en'?'Done.':'Tapos na.');history.push({role:'assistant',content:out});show(out);speak(out);pull();
+  }catch(e){
+    // drop the failed turn so the chat stays valid; reset fully on format errors
+    if(history.length&&history[history.length-1].role==='user')history.pop();if(e&&e.kind==='thinking')history=[];
+    setMode('idle');show(friendly(e));if(e&&e.kind==='auth')setTimeout(()=>$('bSet').click(),600);if(live)setTimeout(liveListen,2500)}
 }
 
 /* ---------- Voice + wake word ---------- */
@@ -593,10 +639,10 @@ function drawAvatar(t,L){
   lx.fillText(A<1?TR('build')+Math.floor(A*100)+'%':(TR('S')[mode]).split('').join(' '),LW/2,LH-78);
 }
 function ldraw(now){
-  if(!live)return;const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
+  if(!live)return;try{ldrawFrame(now)}catch(e){console.warn('Happy live frame:',e)}requestAnimationFrame(ldraw)}
+function ldrawFrame(now){const t=(now-t0)/1000;lvl+=(level(t)-lvl)*.25;lx.globalCompositeOperation='source-over';
   if(liveView==='orb'){let mic=null;if(mode==='listening'&&analyser){const a=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(a);let q=0;for(const v of a)q+=(v-128)**2;mic=Math.min(1,Math.sqrt(q/a.length)/22)}toLive({type:'happy:energy',out:null,in:mic})}else if(liveView==='bust')drawBust(t,lvl);else if(liveView==='nebula')drawNebula(t,lvl);else drawAvatar(t,lvl);
   const pill=(mode==='speaking'?'SPEAKING':'LIVE')+' · TAP TO STOP';if($('lpill').dataset.t!==pill){$('lpill').dataset.t=pill;$('lpill').innerHTML='<i'+(mode==='speaking'?' style="background:#ffc46b;box-shadow:0 0 8px #ffc46b"':'')+'></i>'+pill}
-  requestAnimationFrame(ldraw);
 }
 $('bLive').onclick=startLive;$('lpill').onclick=stopLive;
 const LVN={orb:'Orb',bust:'Avatar',humanoid:'Humanoid',nebula:'Nebula'},LVNEXT={orb:'bust',bust:'humanoid',humanoid:'nebula',nebula:'orb'};
@@ -659,6 +705,10 @@ function fxLoop(now){
 }
 requestAnimationFrame(fxLoop);
 }
+
+/* ---------- Safety nets: no crash stops Happy ---------- */
+addEventListener('unhandledrejection',e=>{console.warn('Happy (unhandled):',e.reason);e.preventDefault&&e.preventDefault()});
+addEventListener('error',e=>{console.warn('Happy (error):',e.message)});
 
 /* ---------- UI ---------- */
 function setMode(m){mode=m;toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':L('noHub')):L(m))}
