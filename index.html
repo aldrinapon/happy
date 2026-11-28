@@ -82,7 +82,7 @@ button{position:relative}
 </style>
 </head>
 <body>
-<iframe id="coreF" src="core/" title="Happy core" style="position:fixed;left:0;top:0;width:100%;height:calc(100% - 84px - env(safe-area-inset-bottom));border:0;background:#050b14"></iframe>
+<iframe id="coreF" src="core/?v=3" title="Happy core" style="position:fixed;left:0;top:0;width:100%;height:calc(100% - 84px - env(safe-area-inset-bottom));border:0;background:#050b14"></iframe>
 <canvas id="c" aria-label="Happy core and your apps and projects" style="display:none"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas><div id="curRing" aria-hidden="true"></div><div id="curDot" aria-hidden="true"></div>
 <div class="top">
@@ -348,7 +348,7 @@ function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x
 function gauss(i){return (rnd(i)+rnd(i+.37)+rnd(i+.71)+rnd(i+.13)-2)/2}
 function liveListen(){if(!live||mode==='speaking'||mode==='thinking'||rec)return;manual=true;if(startRec(false))setMode('listening');else manual=false}
 async function startLive(){
-  live=true;$('live').classList.add('on');if(!$('liveF').src)$('liveF').src='live/';syncLiveView();
+  live=true;$('live').classList.add('on');if(!$('liveF').src)$('liveF').src='live/?v=3';syncLiveView();
   try{rec&&rec.abort()}catch(e){}rec=null;lresize();
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new (window.AudioContext||window.webkitAudioContext)();analyser=ac.createAnalyser();analyser.fftSize=512;ac.createMediaStreamSource(micStream).connect(analyser)}catch(e){analyser=null}
   show(cfg.key?'':L('needKey'));liveListen();requestAnimationFrame(ldraw);
@@ -622,7 +622,7 @@ $('bWake').onclick=()=>{wake=!wake;$('bWake').classList.toggle('on',wake);$('bWa
   if(wake){if(startRec(true))show(L('sayWake'));else{wake=false;$('bWake').classList.remove('on');$('bWake').textContent='Wake'}}else{try{rec&&rec.abort()}catch(e){}rec=null;show(L('wakeOff'))}};
 $('bFeed').onclick=()=>{document.body.classList.toggle('show-feed');$('bFeed').classList.toggle('on',document.body.classList.contains('show-feed'))};
 $('bSet').onclick=()=>{$('sUi').value=cfg.ui;$('sName').value=cfg.name;$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTheme').value=cfg.theme;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
-$('bLang').onclick=()=>{cfg.ui=cfg.ui==='en'?'fil':'en';cfg.lang=cfg.ui==='en'?'en-US':'fil-PH';store.set('ui',cfg.ui);store.set('lang',cfg.lang);applyLang();tick();weather();setMode(mode)};
+$('bLang').onclick=()=>{cfg.ui=cfg.ui==='en'?'fil':'en';cfg.lang=cfg.ui==='en'?'en-US':'fil-PH';store.set('ui',cfg.ui);store.set('lang',cfg.lang);const was=$('say').textContent;applyLang();tick();weather();setMode(mode);const o=I18N[cfg.ui==='en'?'fil':'en'];if(was===o.hi)show(L('hi'));else if(was===o.hiSetup)show(L('hiSetup'))};
 $('sClose').onclick=()=>$('dlg').close();
 $('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;cfg.ui=$('sUi').value;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();applyLang();tick();weather();layout();pull()};
 addEventListener('keydown',e=>{if(live&&e.key==='Escape'){stopLive();return}if(e.key===' '&&document.activeElement===document.body&&!live){e.preventDefault();listen()}if(e.key==='Escape'){selected=null;$('drawer').classList.remove('on')}});
