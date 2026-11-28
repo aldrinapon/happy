@@ -481,28 +481,26 @@ function drawBust(t,L){
 }
 /* ----- Nebula view (original): a living particle cloud flowing inside a thin gold ring ----- */
 let NB=null,nbBorn=0;
-function buildNebula(){const R=Math.min(LW,LH)*(LW<600?.4:.31),N=LW<600?3200:6500,P=[];
-  for(let i=0;i<N;i++){const a=rnd(i+1)*7,r=Math.sqrt(rnd(i+2))*.85;const x=Math.cos(a)*r,y=Math.sin(a)*r*.8;P.push({x,y,g:(Math.sin(2.1*x+1)+Math.cos(2.7*y)+gauss(i+3)*.6)>.15?1:0,z:.7+rnd(i+4)*1.1})}
+function buildNebula(){const R=Math.min(LW,LH)*(LW<600?.4:.31),N=LW<600?3500:7000,P=[];
+  for(let i=0;i<N;i++){let x=gauss(i+1)*.55,y=gauss(i+2)*.42,z=gauss(i+3)*.5;const r=Math.hypot(x,y,z);if(r>.95){x*=.95/r;y*=.95/r;z*=.95/r}P.push([x,y,z,.6+rnd(i+4)*1.2,rnd(i+5)])}
+  const W=Array.from({length:7},(_,k)=>{const th=rnd(k+20)*7,ph=Math.acos(2*rnd(k+21)-1),f=1.4+rnd(k+22)*2.4;const d=[rnd(k+23)-.5,rnd(k+24)-.5,rnd(k+25)-.5],dl=Math.hypot(...d);return{w:[Math.sin(ph)*Math.cos(th)*f,Math.sin(ph)*Math.sin(th)*f,Math.cos(ph)*f],d:d.map(v=>v/dl),a:.1+rnd(k+26)*.14,s:.25+rnd(k+27)*.5,p:rnd(k+28)*7}});
   const stars=Array.from({length:180},(_,i)=>[rnd(i+50)*LW,rnd(i+60)*LH,rnd(i+70)*7,rnd(i+80)<.1?1.8:1.1]);
   const lines=Array.from({length:7},(_,i)=>({off:(rnd(i+90)-.5)*R*1.4,amp:R*(.08+rnd(i+91)*.18),f:.004+rnd(i+92)*.004,p:rnd(i+93)*7}));
-  NB={R,P,stars,lines};nbBorn=performance.now();lx.fillStyle='#0b1823';lx.fillRect(0,0,LW,LH)}
+  NB={R,P,W,stars,lines};nbBorn=performance.now();lx.fillStyle='#0b1823';lx.fillRect(0,0,LW,LH)}
 function drawNebula(t,L){
-  if(!NB)return;const{R,P,stars,lines}=NB,cx=LW/2,cy=LH*.46,inLv=mode==='listening'?L:0,outLv=mode==='speaking'?L:0;
+  if(!NB)return;const{R,P,W,stars,lines}=NB,cx=LW/2,cy=LH*.46,inLv=mode==='listening'?L:0,outLv=mode==='speaking'?L:0;
   const A=Math.min(1,(performance.now()-nbBorn)/2500),E=1-Math.pow(1-A,3);
-  const speed=(mode==='speaking'?1.8+outLv*3:mode==='thinking'?1.6:mode==='listening'?.7:.9)*.006,spread=.86+outLv*.12-inLv*.12,swirl=mode==='thinking'?1.2:.25;
-  lx.globalCompositeOperation='source-over';lx.fillStyle=`rgba(11,24,35,${A<1?.5:.2})`;lx.fillRect(0,0,LW,LH);
+  const rot=t*(mode==='thinking'?.45:.16),amp=(1+outLv*1.4+(mode==='thinking'?.4:0))*E,sc=R*(.92-inLv*.12)*(.3+.7*E),tw=t*(mode==='speaking'?1.6:1);
+  const cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(.35),st=Math.sin(.35);
+  lx.globalCompositeOperation='source-over';lx.fillStyle=`rgba(11,24,35,${A<1?.6:.42})`;lx.fillRect(0,0,LW,LH);
   lx.globalCompositeOperation='lighter';
-  lines.forEach(l=>{lx.beginPath();for(let x=-10;x<=LW+10;x+=10){const d=(x-cx)/R,y=cy+l.off+Math.sin(x*l.f+l.p+t*.2)*l.amp*(1+Math.exp(-d*d)*1.5);x>-10?lx.lineTo(x,y):lx.moveTo(x,y)}lx.strokeStyle='rgba(110,200,235,.045)';lx.lineWidth=1;lx.stroke()});
-  const tt=t*.35;
-  for(const p of P){const x=p.x,y=p.y;
-    // curl of a smooth moving stream function
-    const dPdx=1.7*Math.cos(1.7*x+tt)*Math.cos(1.3*y-tt*.7)+.5*3.1*Math.cos(3.1*x-2.3*y+tt*1.4)+.3*5*Math.cos(5*x+4*y-tt*2),
-          dPdy=-1.3*Math.sin(1.7*x+tt)*Math.sin(1.3*y-tt*.7)-.5*2.3*Math.cos(3.1*x-2.3*y+tt*1.4)+.3*4*Math.cos(5*x+4*y-tt*2);
-    let vx=dPdy-y*swirl*.5,vy=-dPdx+x*swirl*.5;const r=Math.hypot(x,y);if(r>spread){vx-=x*(r-spread)*6;vy-=y*(r-spread)*6}
-    p.x+=vx*speed;p.y+=vy*speed;if(r>1.02||rnd(p.x*91+t)<.0015){const a=Math.random()*7,rr=Math.sqrt(Math.random())*.5;p.x=Math.cos(a)*rr;p.y=Math.sin(a)*rr}
-    const k=E,px=cx+p.x*R*k,py=cy+p.y*R*k;const al=.32+inLv*.25;
-    lx.fillStyle=p.g?`rgba(255,${205+Math.floor(30*Math.sin(t+p.x*3))},150,${al})`:`rgba(120,210,240,${al})`;lx.fillRect(px,py,p.z,p.z)}
-  let g=lx.createRadialGradient(cx,cy,0,cx,cy,R*.5);g.addColorStop(0,`rgba(255,225,170,${.12+outLv*.25})`);g.addColorStop(1,'rgba(255,200,120,0)');lx.fillStyle=g;lx.beginPath();lx.arc(cx,cy,R*.5,0,7);lx.fill();
+  lines.forEach(l=>{lx.beginPath();for(let x=-10;x<=LW+10;x+=10){const d=(x-cx)/R,y=cy+l.off+Math.sin(x*l.f+l.p+t*.2)*l.amp*(1+Math.exp(-d*d)*1.5);x>-10?lx.lineTo(x,y):lx.moveTo(x,y)}lx.strokeStyle='rgba(110,200,235,.05)';lx.lineWidth=1;lx.stroke()});
+  for(const q of P){let x=q[0],y=q[1],z=q[2];
+    for(const w of W){const v=Math.sin(w.w[0]*x+w.w[1]*y+w.w[2]*z+tw*w.s+w.p)*w.a*amp;x+=w.d[0]*v;y+=w.d[1]*v;z+=w.d[2]*v}
+    const x1=x*cr+z*sr,z1=-x*sr+z*cr,y1=y*ct-z1*st,z2=y*st+z1*ct;
+    const gold=Math.sin(2.2*q[0]+1.6*q[1]-1.1*q[2]+t*.15)+q[4]*.8-.4>0;const depth=.55+.45*(z2+1)/2,al=(.28+inLv*.2)*depth;
+    lx.fillStyle=gold?`rgba(255,${200+Math.floor(q[4]*40)},${140+Math.floor(q[4]*40)},${al})`:`rgba(${110+Math.floor(q[4]*40)},205,240,${al})`;lx.fillRect(cx+x1*sc,cy+y1*sc,q[3],q[3])}
+  let g=lx.createRadialGradient(cx,cy,0,cx,cy,R*.45);g.addColorStop(0,`rgba(255,230,180,${.1+outLv*.25})`);g.addColorStop(1,'rgba(255,200,120,0)');lx.fillStyle=g;lx.beginPath();lx.arc(cx,cy,R*.45,0,7);lx.fill();
   lx.globalCompositeOperation='source-over';
   stars.forEach(([x,y,p,z])=>{lx.fillStyle=`rgba(110,215,235,${.3+.5*Math.abs(Math.sin(t*1.2+p))})`;lx.fillRect(x,y,z,z)});
   const rr=R*1.02*(.6+.4*E);let rg;try{rg=lx.createConicGradient(-Math.PI*.75,cx,cy);rg.addColorStop(0,'rgba(255,215,150,.85)');rg.addColorStop(.35,'rgba(255,200,140,.35)');rg.addColorStop(.6,'rgba(255,210,150,.6)');rg.addColorStop(1,'rgba(255,215,150,.85)')}catch(e){rg='rgba(255,210,150,.7)'}
