@@ -367,6 +367,8 @@ function wave(x0,y0,t,L){
 
 /* ----- Happy Humanoid (original): a figure woven from flowing light that grows out of Happy's heart ring ----- */
 let HU=null,huBorn=0;
+function qb(p0,c,p1,n){const o=[];for(let i=0;i<=n;i++){const u=i/n,v=1-u;o.push([v*v*p0[0]+2*v*u*c[0]+u*u*p1[0],v*v*p0[1]+2*v*u*c[1]+u*u*p1[1]])}return o}
+function poly(pts){lx.beginPath();pts.forEach(([x,y],i)=>i?lx.lineTo(x,y):lx.moveTo(x,y))}
 function cr(pts,n){const o=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}o.push(pts[pts.length-1]);return o}
 function buildAvatar(){
   const s=Math.min(LH*1.02,LW*1.7),cx=LW/2,y0=LH*.05,P=(x,y)=>[cx+x*s,y0+y*s];
