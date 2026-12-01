@@ -103,11 +103,11 @@ const AUTO_TOOLS = TOOLS.filter((t) => ["recall", "get_project", "send_to_app", 
 class BotErr extends Error { constructor(public kind: string, msg: string) { super(msg); } }
 
 async function context() {
-  const [brain, pj, miya, msgs] = await Promise.all([
-    getState("happy"), loadProjects(), getState("miya"),
+  const [brain, pj, miya, storage, msgs] = await Promise.all([
+    getState("happy"), loadProjects(), getState("miya"), getState("storage"),
     db.from("hub_messages").select("created_at,from_app,to_app,kind,project,body").order("id", { ascending: false }).limit(8),
   ]);
-  return { brain: { core: brain.core ?? {}, notes: brain.notes ?? {} }, projects: pj.list, full: pj.full, miya, recent: msgs.data ?? [] };
+  return { brain: { core: brain.core ?? {}, notes: brain.notes ?? {} }, projects: pj.list, full: pj.full, miya, storage, recent: msgs.data ?? [] };
 }
 function system(ctx: any, lang: string, channel: string) {
   return `You are Happy, the 24/7 central brain and memory of the user's apps and projects: MARCUS (project tracker), Lu (voice assistant), MIYA (money tracker), plus client and dev projects. You run in the cloud and talk with the user on ${channel}.
@@ -119,6 +119,7 @@ CORE: ${JSON.stringify(Object.fromEntries(Object.entries(ctx.brain.core).map(([k
 NOTE KEYS: ${JSON.stringify(Object.keys(ctx.brain.notes))}
 PROJECTS: ${JSON.stringify(ctx.projects.map((p: any) => ({ name: p.name, status: p.status, progress: p.progress, due: p.due, next: (p.open_steps ?? []).slice(0, 2) })))}
 MIYA (business stats): ${JSON.stringify(ctx.miya ?? {})}
+STORAGE (last check): ${JSON.stringify(ctx.storage?.items ? { level: ctx.storage.level, checked: ctx.storage.checked, items: ctx.storage.items.map((i: any) => `${i.what} ${i.pct}%`), tips: ctx.storage.tips } : {})}
 RECENT HUB: ${JSON.stringify(ctx.recent.map((m: any) => ({ at: m.created_at, from: m.from_app, to: m.to_app, project: m.project, body: String(m.body ?? "").slice(0, 200) })))}`;
 }
 async function runTool(name: string, inp: any, ctx: any): Promise<string> {
@@ -275,7 +276,55 @@ async function tick() {
   const mins = now.hour * 60 + now.minute;
   if (owner && mins >= 7 * 60 + 30 && mins < 12 * 60 && st.lastBriefAM !== now.date) { st.lastBriefAM = now.date; const b = await briefing("am", lang); await say(owner, b); await post("all", "brief", b); }
   if (owner && mins >= 20 * 60 + 30 && st.lastBriefPM !== now.date) { st.lastBriefPM = now.date; const b = await briefing("pm", lang); await say(owner, b); await post("all", "brief", b); }
+  try { await storageCheck(st, lang, owner, now); } catch (e) { console.error("storage", e); }
   await setBot(st);
+}
+
+/* ---------------- storage watch: daily check so nothing fills up by surprise ---------------- */
+const LIMITS = { db: 500 * 1024 ** 2, storage: 1024 ** 3, repo: 1024 ** 3 }; // Supabase Free plan; GitHub recommends repos under 1 GB
+const REPOS = ["happy", "marcus", "miya-money-tracker", "lulu-app", "lulu-voice-assistant"];
+const GH = Deno.env.get("GITHUB_TOKEN") ?? ""; // optional: lets the check see private repos
+const mb = (b: number) => (b / 1024 ** 2).toFixed(b < 10 * 1024 ** 2 ? 1 : 0) + " MB";
+async function storageReport() {
+  const { data: r, error } = await db.rpc("storage_report"); if (error) throw error;
+  const repos: any[] = [];
+  for (const name of REPOS) {
+    try {
+      const x = await fetch(`https://api.github.com/repos/aldrinapon/${name}`, { headers: { "user-agent": "happy-bot", ...(GH ? { authorization: "Bearer " + GH } : {}) } });
+      if (!x.ok) continue; const j = await x.json(); repos.push({ name, bytes: (j.size ?? 0) * 1024 });
+    } catch { /* skip */ }
+    try {
+      const x = await fetch(`https://api.github.com/repos/aldrinapon/${name}/releases?per_page=100`, { headers: { "user-agent": "happy-bot", ...(GH ? { authorization: "Bearer " + GH } : {}) } });
+      if (x.ok) { const rel = await x.json(); const it = repos.find((q) => q.name === name); if (it && Array.isArray(rel)) { it.releases = rel.length; it.release_bytes = rel.reduce((a: number, q: any) => a + (q.assets ?? []).reduce((b: number, z: any) => b + (z.size ?? 0), 0), 0); } }
+    } catch { /* skip */ }
+  }
+  const pct = (b: number, l: number) => Math.round((b / l) * 1000) / 10;
+  const items = [
+    { what: "Supabase database", used: r.db_bytes, limit: LIMITS.db },
+    { what: "Supabase file storage", used: r.storage_bytes, limit: LIMITS.storage },
+    ...repos.map((q) => ({ what: "GitHub " + q.name, used: q.bytes, limit: LIMITS.repo })),
+  ].map((i) => ({ ...i, pct: pct(i.used, i.limit) }));
+  const tips: string[] = [];
+  if (r.cron_log_rows > 5000) tips.push(`cron log has ${r.cron_log_rows} rows — safe to trim to the last 7 days`);
+  if (r.cron_failed_24h > 0) tips.push(`${r.cron_failed_24h} scheduled job(s) failed in the last 24h`);
+  for (const q of repos) if ((q.releases ?? 0) > 15) tips.push(`${q.name} has ${q.releases} releases (${mb(q.release_bytes)}) — old ones can be removed`);
+  const worst = items.reduce((a, b) => (b.pct > a.pct ? b : a), items[0]);
+  const level = worst.pct >= 90 ? "full" : worst.pct >= 70 ? "warn" : "ok";
+  return { level, items, tips, details: r, repos, checked: new Date().toISOString() };
+}
+function storageText(rep: any, lang: string) {
+  const en = lang === "en";
+  const head = rep.level === "ok" ? (en ? "💾 Storage check: all good" : "💾 Storage check: ayos lahat") : rep.level === "warn" ? (en ? "⚠️ Storage is getting full" : "⚠️ Malapit nang mapuno ang storage") : (en ? "🚨 Storage almost FULL" : "🚨 Halos PUNO na ang storage");
+  const lines = rep.items.map((i: any) => `${i.pct >= 70 ? "⚠️" : "•"} ${i.what}: ${mb(i.used)} / ${mb(i.limit)} (${i.pct}%)`);
+  return [head, ...lines, ...rep.tips.map((t: string) => "💡 " + t)].join("\n");
+}
+async function storageCheck(st: any, lang: string, owner: any, now: { date: string; hour: number }) {
+  if (now.hour < 9 || st.storageDay === now.date) return;
+  st.storageDay = now.date;
+  const rep = await storageReport(); await setState("storage", rep);
+  const weekly = new Date().getUTCDay() === 1; // Monday summary even when all is fine
+  if (rep.level !== "ok" || weekly) await post("marcus", "project_update", storageText(rep, "en"), "Storage");
+  if (owner && (rep.level !== "ok" || rep.tips.length && weekly)) await say(owner, storageText(rep, lang));
 }
 
 async function publishMiya() {
@@ -303,10 +352,11 @@ async function onTelegram(update: any) {
   if (chat !== st.owner_chat) return; // ignore everyone else
   if (!text) { await say(chat, lang === "en" ? "I can read text messages for now." : "Text messages pa lang ang kaya ko sa ngayon."); return; }
   const cmd = text.split(/\s+/)[0].toLowerCase().replace(/@.*/, "");
-  if (cmd === "/start" || cmd === "/help") { await say(chat, (lang === "en" ? "I'm Happy, running 24/7.\n" : "Ako si Happy, gising 24/7.\n") + "/brief — briefing ngayon\n/status — projects ngayon\n/lang en | fil — wika\n/reset — bagong usapan\nO i-type lang ang tanong o utos mo."); return; }
+  if (cmd === "/start" || cmd === "/help") { await say(chat, (lang === "en" ? "I'm Happy, running 24/7.\n" : "Ako si Happy, gising 24/7.\n") + "/brief — briefing ngayon\n/status — projects ngayon\n/storage — laman ng storage\n/lang en | fil — wika\n/reset — bagong usapan\nO i-type lang ang tanong o utos mo."); return; }
   if (cmd === "/lang") { st.lang = /en/i.test(text) ? "en" : "fil"; await setBot(st); await say(chat, st.lang === "en" ? "Okay, English from now on." : "Sige, Taglish na tayo."); return; }
   if (cmd === "/reset") { st.tg_history = []; await setBot(st); await say(chat, "🧹 OK, bagong usapan."); return; }
   if (cmd === "/brief") { await tg("sendChatAction", { chat_id: chat, action: "typing" }); await say(chat, await briefing(manila().hour < 15 ? "am" : "pm", lang)); return; }
+  if (cmd === "/storage") { await tg("sendChatAction", { chat_id: chat, action: "typing" }); try { const rep = await storageReport(); await setState("storage", rep); await say(chat, storageText(rep, lang)); } catch (e) { await say(chat, "Storage check error: " + String((e as any)?.message ?? e).slice(0, 150)); } return; }
   if (cmd === "/status") {
     const pj = await loadProjects(); const mi = await getState("miya");
     const lines = (pj.list ?? []).map((p: any) => `${/complete|done/i.test(p.status ?? "") ? "✅" : "🟠"} ${p.name} — ${p.status} ${p.progress ?? 0}%${p.due ? " · due " + p.due : ""}`);
@@ -324,7 +374,7 @@ async function onTelegram(update: any) {
 
 /* ---------------- web Lu bridge: signed in with Firebase, no shared secret ---------------- */
 const LU_FIREBASE_KEY = "AIzaSyCPdjWsJDgJlZ4p9AClc6-qhYksOMjfOK8"; // public Firebase web key of the lulu-memory project
-const LU_EMAIL = Deno.env.get("LU_ALLOWED_EMAIL") ?? "aldrin1209@gmail.com";
+const LU_EMAIL = (Deno.env.get("LU_ALLOWED_EMAIL") ?? "").trim().toLowerCase(); // set in Supabase secrets; empty = Lu bridge closed
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const cjson = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 async function luUser(req: Request) {
@@ -332,7 +382,7 @@ async function luUser(req: Request) {
   if (!tok) return null;
   const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + LU_FIREBASE_KEY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: tok }) });
   if (!r.ok) return null; const u = (await r.json())?.users?.[0];
-  return u && u.email === LU_EMAIL && u.emailVerified ? u : null;
+  return LU_EMAIL && u && String(u.email ?? "").toLowerCase() === LU_EMAIL && u.emailVerified ? u : null;
 }
 async function onLu(req: Request) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -378,7 +428,7 @@ Deno.serve(async (req) => {
       if (!TG) return json({ ok: false, error: "TELEGRAM_BOT_TOKEN secret is missing" }, 400);
       const me = await tg("getMe", {});
       const hook = await tg("setWebhook", { url: `${SB_URL}/functions/v1/happy-bot/telegram`, secret_token: key, allowed_updates: ["message", "edited_message"], drop_pending_updates: true });
-      await tg("setMyCommands", { commands: [{ command: "brief", description: "Briefing ngayon" }, { command: "status", description: "Projects ngayon" }, { command: "lang", description: "en o fil" }, { command: "reset", description: "Bagong usapan" }, { command: "help", description: "Tulong" }] });
+      await tg("setMyCommands", { commands: [{ command: "brief", description: "Briefing ngayon" }, { command: "status", description: "Projects ngayon" }, { command: "storage", description: "Laman ng storage" }, { command: "lang", description: "en o fil" }, { command: "reset", description: "Bagong usapan" }, { command: "help", description: "Tulong" }] });
       return json({ ok: !!hook?.ok, bot: me?.result?.username ?? null });
     }
     if (route === "status") { const st = await getBot(); return json({ telegram: !!TG, claude: !!AKEY, paired: !!st.owner_chat, lastTick: st.lastTick ?? null, lastBriefAM: st.lastBriefAM ?? null, lastBriefPM: st.lastBriefPM ?? null, miyaAt: st.miyaAt ?? null, lang: st.lang ?? "fil" }); }
