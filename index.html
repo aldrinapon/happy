@@ -126,7 +126,8 @@ const SB='https://nmcctkyttmlcyoxojfak.supabase.co/rest/v1/';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tY2N0a3l0dG1sY3lveG9qZmFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDc5MDIsImV4cCI6MjExMDUyMzkwMn0.lgK_VJLK66uw-rQXDDrW3f7f8qjKp4kDBbGq-91GHFM';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('happy.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('happy.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg={name:store.get('name',''),hub:store.get('hub',''),key:store.get('key',''),model:store.get('model','claude-haiku-5-5'),lang:store.get('lang','fil-PH'),talk:store.get('talk',true),theme:store.get('theme','blue'),ui:store.get('ui','fil')};
+if(!store.get('enDefault',false)){store.set('ui','en');store.set('lang','en-US');store.set('enDefault',true)} // English is the default (one-time switch)
+const cfg={name:store.get('name',''),hub:store.get('hub',''),key:store.get('key',''),model:store.get('model','claude-haiku-5-5'),lang:store.get('lang','en-US'),talk:store.get('talk',true),theme:store.get('theme','blue'),ui:store.get('ui','en')};
 const I18N={
 fil:{feedTitle:'Live mula sa hub',needHub:'Ilagay ang hub key sa Settings para kumonekta.',ph:'Kausapin si Happy… (hal. “ano status ng Lu?”)',setTitle:'Settings ni Happy',uiLang:'Wika ng app',lName:'Pangalan mo (para sa greeting)',lVoice:'Boses / wika',lTheme:'Itsura',lTalk:'Magsalita si Happy (text-to-speech)',lKeys:'Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.',cancel:'Cancel',
  lgApp:'Apps at skills',lgActive:'Ginagawa pa / for review',lgDone:'Tapos na',lgCore:'Core ni Happy',lgFlow:'Daloy ng data / update',
