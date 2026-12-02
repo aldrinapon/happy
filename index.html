@@ -998,7 +998,7 @@ function plexusFrame(cv,big){const rc=cv.getBoundingClientRect(),dpr=Math.min(2,
   const hue=(175+t*7.5)%360; // full-spectrum cycle like the reel (~48 s)
   const fs=Math.max(18*dpr,Math.min(W*(big?.09:.13),Hh*(big?.1:.12))),as=Math.max(8*dpr,fs*(big?.18:.2));
   const textH=fs*1.05+as*(W<520*dpr?3.4:2.2),E=1.18; // E: how far the 3D cloud reaches past R
-  const R=Math.min(W*.42/E,(Hh-textH)*.47/E),top=(Hh-(2*R*E+textH))/2,cx=W/2,cy=top+R*E;
+  const padT=big?Math.max(70*dpr,Hh*.06):0,padB=big?Math.max(150*dpr,Hh*.2):0,avail=Hh-padT-padB;const R=Math.min(W*.42/E,(avail-textH)*.47/E),top=padT+(avail-(2*R*E+textH))/2,cx=W/2,cy=top+R*E;
   const spin=t*(busy?.32:.09),ca=Math.cos(spin),sa=Math.sin(spin),tl=.32,ct=Math.cos(tl),st=Math.sin(tl),pulse=busy?1+Math.sin(t*5)*.04:1;
   g.clearRect(0,0,W,Hh);
   const glow=g.createRadialGradient(cx,cy,0,cx,cy,R*1.3);glow.addColorStop(0,`hsla(${hue},85%,72%,.34)`);glow.addColorStop(.42,`hsla(${hue},80%,55%,.13)`);glow.addColorStop(1,`hsla(${hue},70%,30%,0)`);g.fillStyle=glow;g.beginPath();g.arc(cx,cy,R*1.3,0,6.283);g.fill();
