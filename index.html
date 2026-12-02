@@ -22,9 +22,15 @@ body.purple{background:radial-gradient(ellipse at 50% 45%,#1d1236 0,#0b0716 65%)
 canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;pointer-events:none;z-index:2}
 .brand h1{font:700 28px/1 Sora,sans-serif;margin:0;letter-spacing:3px}
-.brand .acr{margin:4px 0 6px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold,#f5c542);opacity:.85}
-.y39{float:left;width:44px;height:44px;margin:0 12px 0 0;border:1px solid rgba(245,197,66,.6);border-radius:8px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 30%,rgba(245,197,66,.25),rgba(0,229,255,.06));box-shadow:0 0 18px rgba(245,197,66,.25)}
-.y39 b{font:700 22px/1 Sora,sans-serif;color:#f5c542}.y39 small{position:absolute;top:3px;left:5px;font-size:9px;color:var(--mute)}
+.bhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand .acr{margin:5px 0 0;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(245,197,66,.62);white-space:nowrap}
+.brand .acr b{color:#f5c542;font-weight:800}
+.y39{flex:none;width:50px;height:50px;padding:0;border:1px solid rgba(245,197,66,.55);border-radius:9px;position:relative;cursor:pointer;color:#f5c542;background:radial-gradient(circle at 30% 25%,rgba(245,197,66,.28),rgba(0,229,255,.05) 70%);box-shadow:0 0 16px rgba(245,197,66,.22),inset 0 0 10px rgba(245,197,66,.08);transition:box-shadow .3s,transform .3s}
+.y39:hover,.y39:focus-visible{box-shadow:0 0 26px rgba(245,197,66,.5),inset 0 0 12px rgba(245,197,66,.15);transform:translateY(-1px);outline:none}
+.y39 b{position:absolute;inset:0;display:grid;place-items:center;font:700 24px/1 Sora,sans-serif;padding-bottom:6px}
+.y39 small{position:absolute;top:3px;left:5px;font:600 9px/1 Inter,sans-serif;color:rgba(238,246,244,.6)}
+.y39 i{position:absolute;bottom:4px;left:0;right:0;font:600 7px/1 Inter,sans-serif;font-style:normal;letter-spacing:.6px;text-transform:uppercase;color:rgba(238,246,244,.55);text-align:center}
+@media(max-width:820px){.brand .acr{font-size:9px;letter-spacing:1px;white-space:normal;max-width:210px}.y39{width:44px;height:44px}.y39 b{font-size:21px}}
 .brand p{margin:4px 0 0;color:var(--mute);font-size:13px}
 #wx{font:500 13px Sora,sans-serif;color:var(--accent)}
 #greet{color:var(--ink)!important}
@@ -89,7 +95,7 @@ button{position:relative}
 <canvas id="c" aria-label="Happy core and your apps and projects" style="display:none"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas><div id="curRing" aria-hidden="true"></div><div id="curDot" aria-hidden="true"></div>
 <div class="top">
-  <div class="brand"><div class="y39" title="Yttrium · Y · 39 — the core that strengthens every app"><b>Y</b><small>39</small></div><h1>HAPPY</h1><p class="acr">Hybrid Automation &amp; Project Pilot Yttrium</p><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
+  <div class="brand"><div class="bhead"><button type="button" class="y39" id="y39" aria-label="What is HAPPY? Yttrium, element 39" title="Yttrium (Y, element 39): the core that strengthens every app. Click for details."><small>39</small><b>Y</b><i>Yttrium</i></button><div><h1>HAPPY</h1><p class="acr"><b>H</b>ybrid <b>A</b>utomation &amp; <b>P</b>roject <b>P</b>ilot <b>Y</b>ttrium</p></div></div><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
     <ul id="legend" aria-label="Legend"><li><i style="--c:#00e5ff"></i><span data-i="lgApp">Apps at skills</span></li><li><i style="--c:#f5a623"></i><span data-i="lgActive">Ginagawa pa / for review</span></li><li><i style="--c:#7f9bb3"></i><span data-i="lgDone">Tapos na</span></li><li><i style="--c:#f5c542;border-width:3px"></i><span data-i="lgCore">Core ni Happy</span></li><li><b style="background:#5fe3ff"></b><span data-i="lgFlow">Daloy ng data / update</span></li></ul></div>
   <div class="tools">
     <button id="bLive" title="Tuloy-tuloy na usapan, full screen">Live</button>
@@ -372,6 +378,16 @@ async function runTool(name,inp){
     autos=autos.filter(x=>x!==a);await saveAutos();return 'Nabura: '+a.title}
   return 'Unknown tool';
 }
+function openAbout(){const pl=pilotPlan(),act=autos.filter(a=>!a.paused).length;
+  $('drawer').innerHTML=`<h2>H.A.P.P.Y.</h2><h3>Hybrid Automation &amp; Project Pilot Yttrium</h3>
+  <ul style="padding-left:18px;line-height:1.55">
+  <li><b>Hybrid</b>: runs 24/7 in the cloud, on this web, Telegram and Lu, with rule-based backups when the AI is down.</li>
+  <li><b>Automation</b>: ${act} active routine(s). Just say e.g. “every Friday 5pm remind me to send invoices”.</li>
+  <li><b>Project Pilot</b>: ${pl.length} open projects ranked${pl[0]?`; do first: <b>${esc(pl[0].name)}</b>`:''}.</li>
+  <li><b>Yttrium (Y, 39)</b>: a metal added to alloys to make them stronger. HAPPY is the core that binds and strengthens MARCUS, Lu and MIYA.</li></ul>
+  <div class="row" style="justify-content:flex-start;gap:8px"><button type="button" id="abP">Open Pilot</button><button type="button" id="abA">Automations</button></div>`;
+  $('drawer').classList.add('on');$('abP').onclick=()=>openNode('Pilot');$('abA').onclick=()=>openNode('Automations')}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#y39'))openAbout()});
 async function ask(text){
   text=(text||'').trim();if(!text)return;
   if(!cfg.key){show(L('needKey'));$('dlg').showModal();return}
