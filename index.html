@@ -140,7 +140,7 @@ body.cc #drawer{z-index:40}
 #cmd .chip i{display:block;font-style:normal;color:var(--mute);font-size:10px}
 #cmd .core{display:grid;grid-template-columns:minmax(190px,.9fr) 1.6fr;gap:10px;flex:1;min-height:320px}
 #cmd .core>div:first-child{display:flex;flex-direction:column;min-height:0}
-#cmd #ccDiag{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+#cmd #ccDiag{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px}
 #cmd .core h2{margin:0;font:300 32px Antonio,Sora,sans-serif;letter-spacing:5px}
 #cmd .core .sub{margin:2px 0 12px;font:700 10px Sora;letter-spacing:2.5px;color:#4fc3ff}
 #cmd .diag{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(79,195,255,.08)}
@@ -270,6 +270,8 @@ body.clean .top{justify-content:flex-end}body.clean #bClean{opacity:.45}body.cle
   <select id="sTheme"><option value="blue">Blue (Apex style)</option><option value="purple">Purple</option></select>
   <label><input type="checkbox" id="sTalk" style="width:auto;min-height:0"> <span data-i="lTalk">Magsalita si Happy (text-to-speech)</span></label>
   <small data-i="lKeys">Naka-save lang ang keys sa browser na ito (localStorage). Hindi sila kasama sa code ng site.</small>
+  <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button type="button" id="sExport" title="Copy all your HAPPY settings (keys included) to move them to the app or another browser">Copy setup code</button><button type="button" id="sImport" title="Paste a setup code copied from another HAPPY">Paste setup code</button></div>
+  <p id="sCodeNote" style="font-size:11px;color:var(--mute);margin:4px 0 0">The setup code contains your keys. Only paste it into your own HAPPY, never share it.</p>
   <div class="row"><button type="button" id="sClose" data-i="cancel">Cancel</button><button type="button" id="sSave" style="border-color:var(--gold)">Save</button></div>
 </dialog>
 <script>
@@ -980,7 +982,7 @@ function ccRender(){if(!CC.on)return;const H=ccHealth(),pl=pilotPlan(),now=Date.
   $('ccHealth').textContent=H.h+'%';$('ccHealthL').textContent=H.h>=85?'OPTIMAL':H.h>=60?'FAIR':'DEGRADED';
   const ring=$('ccRing');ring.style.strokeDashoffset=String(264*(1-H.h/100));ring.style.stroke=H.h>=85?'#5ff0c8':H.h>=60?'#f5c542':'#ff5b6e';
   const db=(H.stg.items||[])[0],fs=(H.stg.items||[])[1];
-  $('ccOverview').innerHTML=[['Hub',hubOk?'<span class="ok">Online</span>':'<span class="bad">Offline</span>'],['24/7 bot',botOk?'<span class="ok">Alive · '+agoMs(bot)+'</span>':'<span class="warn">'+agoMs(bot)+'</span>'],['Database',db?db.pct+'%':'–'],['File storage',fs?fs.pct+'%':'–'],['Open projects',open.length+' / '+projects.length],['Memory',Object.keys(brain.core).length+' core · '+Object.keys(brain.notes).length+' notes'],['Session',Math.floor((now-CC.t0)/60000)+' min']].map(([k,v])=>`<div class="row2"><span>${k}</span><b>${v}</b></div>`).join('');
+  $('ccOverview').innerHTML=[['Hub',hubOk?'<span class="ok">Online</span>':'<span class="bad">Offline</span>'],['24/7 bot',botOk?'<span class="ok">Alive · '+agoMs(bot)+'</span>':'<span class="warn">'+agoMs(bot)+'</span>'],['Database',db?db.pct+'%':'–'],['File storage',fs?fs.pct+'%':'–'],['Open projects',open.length+' / '+projects.length],['Memory',Object.keys(brain.core).length+' core · '+Object.keys(brain.notes).length+' notes'],['Local AI',!localUrl()?'<span class="mut">Not set</span>':LOCAL.ok?'<span class="ok">'+esc(LOCAL.model||'OpenJarvis')+'</span>':'<span class="warn">Not running</span>'],['Session',Math.floor((now-CC.t0)/60000)+' min']].map(([k,v])=>`<div class="row2"><span>${k}</span><b>${v}</b></div>`).join('');
   // apps
   const lastFrom=a=>{const m=messages.find(x=>x.from_app===a);return m?Date.parse(m.created_at):0};
   const apps=[['MARCUS',rowAt('marcus_projects'),7*864e5],['Lu',lastFrom('lu'),14*864e5],['MIYA',rowAt('miya'),2*3600e3],['Telegram bot',bot,2*3600e3],['GitHub',lastFrom('github'),30*864e5],['Calendar · Gmail · Drive',lastFrom('lu'),30*864e5]];
@@ -1109,6 +1111,16 @@ addEventListener('online',()=>CC.on&&ccRender());addEventListener('offline',()=>
 setTimeout(applyView,0);if(store.get('cc',false))setTimeout(()=>ccToggle(true),50);
 {const _o=$('bSet').onclick;$('bSet').onclick=()=>{_o();$('sLocal').value=cfg.local||'';$('sBrain').value=cfg.brain||'auto';$('sLocalModel').value=cfg.localModel||''}}
 {const _s=$('sSave').onclick;$('sSave').onclick=()=>{cfg.local=$('sLocal').value.trim();cfg.brain=$('sBrain').value;cfg.localModel=$('sLocalModel').value.trim();store.set('local',cfg.local);store.set('brain',cfg.brain);store.set('localModel',cfg.localModel);LOCAL.model='';localPing();_s()}}
+// ---------- move settings between browsers / the installed app ----------
+const SETUP_KEYS=['name','hub','key','model','lang','ui','theme','talk','local','brain','localModel','orb','nodes','clean','cc'];
+$('sExport').onclick=async()=>{const o={};SETUP_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined)o[k]=v});
+  const code='HAPPY1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  try{await navigator.clipboard.writeText(code);$('sCodeNote').textContent='Copied ✓ Now open the HAPPY app → Settings → Paste setup code.'}catch(e){prompt('Copy this setup code:',code)}};
+$('sImport').onclick=async()=>{let code='';try{code=await navigator.clipboard.readText()}catch(e){}
+  if(!/^HAPPY1:/.test(code||''))code=prompt('Paste your HAPPY setup code:')||'';code=code.trim();
+  if(!/^HAPPY1:/.test(code)){$('sCodeNote').textContent='That is not a HAPPY setup code.';return}
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));SETUP_KEYS.forEach(k=>{if(k in o)store.set(k,o[k])});$('sCodeNote').textContent='Settings loaded ✓ Restarting…';setTimeout(()=>location.reload(),700)}
+  catch(e){$('sCodeNote').textContent='Could not read that code.'}};
 resize();tick();setInterval(tick,30000);weather();setInterval(weather,1800000);requestAnimationFrame(draw);
 pull();setInterval(()=>{if(!document.hidden)pull()},12000);
 applyLang();show(cfg.hub&&cfg.key?L('hi'):L('hiSetup'));
