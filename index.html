@@ -317,7 +317,7 @@ async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H
 async function pull(){
   if(!cfg.hub){setState(L('noHub'));return}
   try{
-    const st=await sb('hub_state?select=app,data,updated_at');hubRows=st;
+    const st=await sb('hub_state?select=app,data,updated_at');hubRows=st;if(!st.length){hubOk=false;setState(cfg.ui==='en'?'hub key not accepted · check Settings':'mali ang hub key · tingnan ang Settings');if(CC.on)ccRender();return}
     const at=x=>x&&x.updated_at?Date.parse(x.updated_at):0;
     const m=st.find(x=>x.app==='marcus'),mp=st.find(x=>x.app==='marcus_projects');full=(mp&&mp.data.projects)||[];
     // MARCUS publishes a short list ("marcus") and the full list ("marcus_projects"); use whichever is newer
