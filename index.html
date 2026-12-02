@@ -261,6 +261,9 @@ body.clean .top{justify-content:flex-end}body.clean #bClean{opacity:.45}body.cle
   <label for="sHub">Hub key (Supabase MIYA)</label><input id="sHub" type="password" autocomplete="off">
   <label for="sKey">Claude API key</label><input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">
   <label for="sModel">Model</label><input id="sModel">
+  <label for="sBrain">Brain</label><select id="sBrain"><option value="auto">Auto: Claude, with OpenJarvis as backup</option><option value="claude">Claude only</option><option value="local">OpenJarvis only (private, runs on this computer)</option></select>
+  <label for="sLocal">OpenJarvis URL (local AI on this computer)</label><input id="sLocal" autocomplete="off" placeholder="http://localhost:8000">
+  <label for="sLocalModel">OpenJarvis model (optional)</label><input id="sLocalModel" autocomplete="off" placeholder="auto">
   <label for="sLang" data-i="lVoice">Boses / wika</label>
   <select id="sLang"><option value="fil-PH">Filipino / Taglish</option><option value="en-US">English</option></select>
   <label for="sTheme" data-i="lTheme">Itsura</label>
@@ -471,7 +474,7 @@ async function claudeOnce(msgs,model){
   if(/model/i.test(em)&&/(not found|invalid|does not exist|not supported)/i.test(em))throw new HappyErr('model',em,r.status);
   throw new HappyErr('bad',em,r.status);
 }
-async function claude(msgs){
+async function claudeRemote(msgs){
   const models=[cfg.model,...MODEL_FALLBACKS.filter(m=>m!==cfg.model)];let last;
   for(const model of models){
     for(let attempt=0;attempt<4;attempt++){
@@ -485,7 +488,39 @@ async function claude(msgs){
     if(last&&last.kind!=='model'&&last.kind!=='rate'&&last.kind!=='busy')break}
   throw last||new HappyErr('bad','unknown',0);
 }
-function friendly(e){const en=cfg.ui==='en',k=e&&e.kind;
+/* ---------- Hybrid brain: Claude in the cloud + OpenJarvis on this computer ---------- */
+cfg.local=store.get('local','');cfg.brain=store.get('brain','auto');cfg.localModel=store.get('localModel','');
+const LOCAL={ok:false,model:'',checked:0,used:false};
+const localUrl=()=>String(cfg.local||'').trim().replace(/\/+$/,'');
+async function localPing(){if(!localUrl()){LOCAL.ok=false;return false}
+  try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),2500);const r=await fetch(localUrl()+'/v1/models',{signal:ac.signal});clearTimeout(t);
+    if(!r.ok)throw 0;const j=await r.json();const ms=(j.data||j.models||[]).map(m=>m.id||m.name).filter(Boolean);LOCAL.ok=true;LOCAL.model=cfg.localModel||ms[0]||'';}catch(e){LOCAL.ok=false}
+  LOCAL.checked=Date.now();if(typeof ccRender==='function'&&CC.on)ccRender();return LOCAL.ok}
+function toOpenAI(msgs){const out=[{role:'system',content:systemPrompt()+'\nYou are running on the local OpenJarvis model. Keep answers short. Use tools when the user asks about projects, memory, automations or what to do first.'}];
+  for(const m of msgs){if(typeof m.content==='string'){out.push({role:m.role,content:m.content});continue}
+    const blocks=Array.isArray(m.content)?m.content:[];
+    if(m.role==='user'){const tr=blocks.filter(b=>b.type==='tool_result');tr.forEach(b=>out.push({role:'tool',tool_call_id:b.tool_use_id,content:String(b.content??'')}));
+      const tx=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n');if(tx)out.push({role:'user',content:tx});continue}
+    const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join(' ').trim(),uses=blocks.filter(b=>b.type==='tool_use');
+    out.push(Object.assign({role:'assistant',content:text||null},uses.length?{tool_calls:uses.map(u=>({id:u.id,type:'function',function:{name:u.name,arguments:JSON.stringify(u.input||{})}}))}:{}))}
+  return out}
+async function localOnce(msgs){if(!localUrl())throw new HappyErr('local','OpenJarvis URL is not set (Settings).',0);
+  if(!LOCAL.model&&!(await localPing()))throw new HappyErr('local','OpenJarvis is not running on this computer.',0);
+  const body={model:cfg.localModel||LOCAL.model,messages:toOpenAI(msgs),tools:TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}})),max_tokens:900,stream:false};
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),120000);let r;
+  try{r=await fetch(localUrl()+'/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}catch(e){LOCAL.ok=false;throw new HappyErr('local','Could not reach OpenJarvis: '+e.message,0)}finally{clearTimeout(tm)}
+  if(!r.ok){const t=await r.text();throw new HappyErr('local','OpenJarvis '+r.status+': '+t.slice(0,160),r.status)}
+  const j=await r.json(),msg=((j.choices||[])[0]||{}).message||{};
+  const text=String(msg.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim(),calls=msg.tool_calls||[];
+  const content=[];if(text)content.push({type:'text',text});
+  calls.forEach((c,i)=>{let inp={};try{inp=JSON.parse(c.function&&c.function.arguments||'{}')}catch(e){}content.push({type:'tool_use',id:c.id||('call_'+Date.now()+'_'+i),name:c.function&&c.function.name,input:inp})});
+  LOCAL.ok=true;LOCAL.used=true;return{content,stop_reason:calls.length?'tool_use':'end_turn'}}
+async function claude(msgs){
+  if(cfg.brain==='local'||(!cfg.key&&localUrl()))return localOnce(msgs);
+  try{LOCAL.used=false;return await claudeRemote(msgs)}
+  catch(e){if(cfg.brain==='auto'&&localUrl()&&['network','credit','auth','busy','rate','bad'].includes(e&&e.kind)){console.warn('Happy: Claude failed ('+e.kind+'), using OpenJarvis');return localOnce(msgs)}throw e}}
+setTimeout(localPing,1500);setInterval(()=>{if(!document.hidden)localPing()},60000);
+function friendly(e){if(e&&e.kind==='local')return (cfg.ui==='en'?'Local AI: ':'Local AI: ')+e.message;const en=cfg.ui==='en',k=e&&e.kind;
   const M={auth:en?'Your Claude API key was rejected. Please check it in Settings.':'Hindi tinanggap ang Claude API key. Pakicheck sa Settings.',
    perm:en?'This API key isn’t allowed to use that model. Try another model in Settings.':'Hindi pinapayagan ng key na ito ang model. Subukan ang ibang model sa Settings.',
    model:en?'That model isn’t available. I tried the backups too — please set a model in Settings.':'Hindi available ang model. Sinubukan ko na rin ang mga backup — pakipalitan ang model sa Settings.',
@@ -530,7 +565,7 @@ function openAbout(){const pl=pilotPlan(),act=autos.filter(a=>!a.paused).length;
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#y39'))openAbout()});
 async function ask(text){
   text=(text||'').trim();if(!text)return;
-  if(!cfg.key){show(L('needKey'));$('dlg').showModal();return}
+  if(!cfg.key&&!(localUrl()&&cfg.brain!=='claude')){show(L('needKey'));$('dlg').showModal();return}
   setMode('thinking');show('…');
   history.push({role:'user',content:text});history=history.slice(-14);while(history.length&&history[0].role!=='user')history.shift();
   try{
@@ -961,7 +996,7 @@ function ccRender(){if(!CC.on)return;const H=ccHealth(),pl=pilotPlan(),now=Date.
   $('ccAlerts').innerHTML=al.slice(0,4).map(a=>`<div class="item"><div class="ic">${a[0]}</div><div><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div><button type="button" data-cc="${a[3]}">Open</button></div>`).join('')||'<div class="mut">Nothing needs attention. 🎉</div>';
   // diagnostics
   const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  $('ccDiag').innerHTML=[['🧠','AI model',cfg.key?'Active':'Cloud brain only',(cfg.model||'').replace('claude-','')],['🔌','Connected apps','Linked',onl+' of '+apps.length],['🎙','Voice',sr?'Ready to listen':'Text only',sr?'On':'Off'],['🤖','Automations','Routines',autos.filter(a=>!a.paused).length+' active'],['🧭','Project Pilot','Ranked',pl.length+' open'],['💾','Storage','Used',db?db.pct+'%':'–'],['⏱','Running for','This session',Math.floor((now-CC.t0)/60000)+'m']].map(r=>`<div class="diag"><div class="ic">${r[0]}</div><div><b>${r[1]}</b><em>${r[2]}</em></div><div class="v">${esc(r[3])}</div></div>`).join('');
+  $('ccDiag').innerHTML=[['🧠','AI brain',cfg.brain==='local'?'OpenJarvis (local)':LOCAL.ok&&cfg.brain==='auto'?'Claude + local backup':cfg.key?'Claude':'Cloud brain only',cfg.brain==='local'?(LOCAL.model||'local'):(cfg.model||'').replace('claude-','')],['🔌','Connected apps','Linked',onl+' of '+apps.length],['🎙','Voice',sr?'Ready to listen':'Text only',sr?'On':'Off'],['🤖','Automations','Routines',autos.filter(a=>!a.paused).length+' active'],['🧭','Project Pilot','Ranked',pl.length+' open'],['💾','Storage','Used',db?db.pct+'%':'–'],['⏱','Running for','This session',Math.floor((now-CC.t0)/60000)+'m']].map(r=>`<div class="diag"><div class="ic">${r[0]}</div><div><b>${r[1]}</b><em>${r[2]}</em></div><div class="v">${esc(r[3])}</div></div>`).join('');
   const st=$('ccStatus');st.textContent=H.h>=85?'OPTIMAL':H.h>=60?'FAIR':'DEGRADED';st.className=H.h>=85?'ok':H.h>=60?'warn':'bad';
   $('ccSys').textContent=H.h>=85?'ALL SYSTEMS OPERATIONAL':H.why.join(' · ').toUpperCase();$('ccSysDot').className='dot '+(H.h>=85?'':H.h>=60?'warn':'bad');
   // tasks = next steps of the top projects
@@ -979,7 +1014,7 @@ function ccRender(){if(!CC.on)return;const H=ccHealth(),pl=pilotPlan(),now=Date.
   // activity
   $('ccAct').innerHTML=messages.slice(0,6).map(m=>`<div class="row2"><span><b style="color:#7fe3ff">${esc(m.from_app)}→${esc(m.to_app)}</b> ${esc((m.body||'').slice(0,70))}</span><em class="mut" style="font-style:normal;flex:none">${esc(ago(m.created_at))}</em></div>`).join('')||'<div class="mut">No hub activity yet.</div>';
   // AI status
-  const ai=[['Claude (this browser)',cfg.key?'Connected':'No key',!!cfg.key],['HAPPY cloud brain',botOk?'Online 24/7':'Quiet',botOk],['Telegram',botOk?'Connected':'Unknown',botOk],['Lu bridge',lastFrom('lu')?'Linked':'Waiting',!!lastFrom('lu')]];
+  const ai=[['Claude (this browser)',cfg.brain==='local'?'Off (local only)':cfg.key?'Connected':'No key',!!cfg.key&&cfg.brain!=='local'],['OpenJarvis (this computer)',!localUrl()?'Not set':LOCAL.ok?(LOCAL.used?'In use · ':'Ready · ')+(LOCAL.model||'local'):'Not running',LOCAL.ok],['HAPPY cloud brain',botOk?'Online 24/7':'Quiet',botOk],['Telegram',botOk?'Connected':'Unknown',botOk],['Lu bridge',lastFrom('lu')?'Linked':'Waiting',!!lastFrom('lu')]];
   $('ccAiN').textContent=ai.filter(a=>a[2]).length+' CONNECTED';
   $('ccAi').innerHTML=ai.map(a=>`<div class="row2"><span>${a[0]}</span><b class="${a[2]?'ok':'mut'}">${a[1]}</b></div>`).join('');
   // command history
@@ -1072,7 +1107,8 @@ $('cmd').addEventListener('click',async e=>{const f=e.target.closest('[data-fill
 addEventListener('online',()=>CC.on&&ccRender());addEventListener('offline',()=>CC.on&&ccRender());
 {const qm=new URLSearchParams(location.search).get('mode');if(qm==='cc')store.set('cc',true);if(qm==='core')store.set('cc',false)}
 setTimeout(applyView,0);if(store.get('cc',false))setTimeout(()=>ccToggle(true),50);
-
+{const _o=$('bSet').onclick;$('bSet').onclick=()=>{_o();$('sLocal').value=cfg.local||'';$('sBrain').value=cfg.brain||'auto';$('sLocalModel').value=cfg.localModel||''}}
+{const _s=$('sSave').onclick;$('sSave').onclick=()=>{cfg.local=$('sLocal').value.trim();cfg.brain=$('sBrain').value;cfg.localModel=$('sLocalModel').value.trim();store.set('local',cfg.local);store.set('brain',cfg.brain);store.set('localModel',cfg.localModel);LOCAL.model='';localPing();_s()}}
 resize();tick();setInterval(tick,30000);weather();setInterval(weather,1800000);requestAnimationFrame(draw);
 pull();setInterval(()=>{if(!document.hidden)pull()},12000);
 applyLang();show(cfg.hub&&cfg.key?L('hi'):L('hiSetup'));
