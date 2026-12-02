@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#04101f">
 <title>HAPPY · Hybrid Automation & Project Pilot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@200;300;400&family=Sora:wght@300;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, alive, personal — a private mission-control for one maker
    IDEA: a living core; every app, skill & project is a node wired into it
@@ -21,7 +21,7 @@ body{background:#050b14;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-seri
 body.purple{background:radial-gradient(ellipse at 50% 45%,#1d1236 0,#0b0716 65%)}
 canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;pointer-events:none;z-index:2}
-.brand h1{font:700 28px/1 Sora,sans-serif;margin:0;letter-spacing:3px}
+.brand h1{font:300 34px/1 Antonio,Sora,sans-serif;margin:0;letter-spacing:6px}
 .bhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .brand .acr{margin:5px 0 0;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(245,197,66,.62);white-space:nowrap}
 .brand .acr b{color:#f5c542;font-weight:800}
@@ -96,7 +96,7 @@ body.cc .top,body.cc #dock,body.cc #say,body.cc #feed{display:none!important}
 body.cc #drawer{z-index:40}
 #cmd .cc-top{display:flex;align-items:center;gap:10px;min-width:0}
 #cmd .cc-brand{display:flex;align-items:center;gap:10px;padding-right:12px;border-right:1px solid var(--line)}
-#cmd .cc-brand h1{margin:0;font:700 18px/1 Sora,sans-serif;letter-spacing:5px}
+#cmd .cc-brand h1{margin:0;font:300 24px/1 Antonio,Sora,sans-serif;letter-spacing:6px}
 #cmd .cc-brand p{margin:3px 0 0;font-size:9px;letter-spacing:3.5px;color:var(--mute);text-transform:uppercase}
 #cmd .cc-clock{padding:0 12px;border-right:1px solid var(--line);white-space:nowrap}
 #cmd .cc-clock small{display:block;font-size:9px;letter-spacing:1px;color:var(--mute);text-transform:uppercase}
@@ -132,7 +132,7 @@ body.cc #drawer{z-index:40}
 #cmd .chip{margin:0;height:auto;padding:6px 9px;text-align:left;line-height:1.3}
 #cmd .chip i{display:block;font-style:normal;color:var(--mute);font-size:10px}
 #cmd .core{display:grid;grid-template-columns:minmax(190px,.9fr) 1.6fr;gap:10px;flex:1;min-height:320px}
-#cmd .core h2{margin:0;font:700 26px Sora;letter-spacing:2px}
+#cmd .core h2{margin:0;font:300 32px Antonio,Sora,sans-serif;letter-spacing:5px}
 #cmd .core .sub{margin:2px 0 12px;font:700 10px Sora;letter-spacing:2.5px;color:#4fc3ff}
 #cmd .diag{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(79,195,255,.08)}
 #cmd .diag .ic{width:28px;height:28px;border-radius:7px;border:1px solid rgba(79,195,255,.3);display:grid;place-items:center;color:#7fe3ff;flex:none}
@@ -972,17 +972,26 @@ function ccRender(){if(!CC.on)return;const H=ccHealth(),pl=pilotPlan(),now=Date.
   $('ccSpeak').classList.toggle('on',!!cfg.talk);$('ccWake').classList.toggle('on',!!wake)}
 function ccClock(){if(!CC.on)return;const d=new Date();$('ccDate').textContent=d.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'});$('ccTime').textContent=d.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}
 setInterval(ccClock,1000);setInterval(()=>{if(CC.on&&!document.hidden)ccRender()},20000);
-// animated Y-39 core orb (original design: sphere of points + orbit rings)
-function ccOrb(){const cv=$('ccOrb');if(!cv||!CC.on){CC.raf=0;return}const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
-  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
-  const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=performance.now()/1000,cx=W/2,cy=Hh*.48,R=Math.min(W,Hh)*.3,busy=mode!=='idle';
-  g.clearRect(0,0,W,Hh);const grd=g.createRadialGradient(cx,cy,R*.1,cx,cy,R*1.6);grd.addColorStop(0,'rgba(60,150,255,.35)');grd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grd;g.fillRect(0,0,W,Hh);
-  for(let k=0;k<3;k++){g.save();g.translate(cx,cy);g.rotate(t*(.15+k*.07)*(k%2?-1:1)+k);g.strokeStyle=k===1?'rgba(245,197,66,.45)':'rgba(79,195,255,.35)';g.lineWidth=dpr*(k===1?1.4:1);g.beginPath();g.ellipse(0,0,R*(1.35+k*.18),R*(.42+k*.08),0,0,Math.PI*2);g.stroke();g.restore()}
-  const n=380,sp=busy?.9:.35;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),a=i*2.39996+t*sp,x=Math.cos(a)*rr,z=Math.sin(a)*rr;const s=(z+1.6)/2.6;g.fillStyle=`rgba(${120+60*s|0},${200+40*s|0},255,${.25+.6*s})`;g.fillRect(cx+x*R-dpr,cy+y*R-dpr,dpr*(1.2+s*1.4),dpr*(1.2+s*1.4))}
-  g.textAlign='center';g.fillStyle='#bfefff';g.shadowColor='#4fc3ff';g.shadowBlur=18*dpr;g.font=`700 ${Math.round(R*.42)}px Sora,sans-serif`;g.fillText('HAPPY',cx,cy+R*.14);g.shadowBlur=0;
-  g.fillStyle='#f5c542';g.font=`700 ${Math.round(R*.12)}px Sora,sans-serif`;g.fillText('Y-39  CORE',cx,cy+R*.42);
-  for(let k=0;k<5;k++){g.strokeStyle=`rgba(79,195,255,${.28-k*.05})`;g.lineWidth=dpr;g.beginPath();g.ellipse(cx,cy+R*1.55,R*(.6+k*.28+(busy?Math.sin(t*4+k)*.03:0)),R*(.1+k*.04),0,0,Math.PI*2);g.stroke()}
+// animated HAPPY core: 3D plexus cloud (glowing particles linked like a neural network, dense bright centre, slow spin)
+const PLX={pts:null,links:null};
+function plxInit(){const N=innerWidth<700?260:460,pts=[];for(let i=0;i<N;i++){const u=Math.random(),v=Math.random(),w=Math.random(),th=2*Math.PI*u,ph=Math.acos(2*v-1),r=Math.pow(w,.78);pts.push({x:r*Math.sin(ph)*Math.cos(th),y:r*Math.sin(ph)*Math.sin(th)*.92,z:r*Math.cos(ph),r,s:Math.random(),tw:Math.random()*6.28})}
+  const links=[];for(let i=0;i<N;i++){const a=pts[i],near=[];for(let j=0;j<N;j++){if(i===j)continue;const b=pts[j],d=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;if(d<.05)near.push([d,j])}near.sort((p,q)=>p[0]-q[0]);near.slice(0,3).forEach(([d,j])=>{if(j>i)links.push([i,j,d])})}
+  PLX.pts=pts;PLX.links=links}
+function ccOrb(){const cv=$('ccOrb');if(!cv||!CC.on){CC.raf=0;return}const rc=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(rc.width*dpr)||cv.height!==Math.round(rc.height*dpr)){cv.width=Math.round(rc.width*dpr);cv.height=Math.round(rc.height*dpr)}
+  if(!PLX.pts)plxInit();const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=performance.now()/1000,busy=mode!=='idle';
+  const cx=W/2,cy=Hh*.44,R=Math.min(W*.42,Hh*.4),spin=t*(busy?.32:.09),ca=Math.cos(spin),sa=Math.sin(spin),tl=.32,ct=Math.cos(tl),st=Math.sin(tl),pulse=busy?1+Math.sin(t*5)*.04:1;
+  g.clearRect(0,0,W,Hh);
+  const glow=g.createRadialGradient(cx,cy,0,cx,cy,R*1.15);glow.addColorStop(0,'rgba(170,160,255,.30)');glow.addColorStop(.45,'rgba(110,95,230,.12)');glow.addColorStop(1,'rgba(20,10,60,0)');g.fillStyle=glow;g.fillRect(0,0,W,Hh);
+  const P=PLX.pts.map(p=>{const x=p.x*ca+p.z*sa,z0=-p.x*sa+p.z*ca,y=p.y*ct-z0*st,z=p.y*st+z0*ct,k=2.6/(2.6-z);return{X:cx+x*R*k*pulse,Y:cy+y*R*k*pulse,z,k,p}});
+  g.lineWidth=dpr*.6;for(const [i,j,d] of PLX.links){const a=P[i],b=P[j],al=(.06+.16*(1-d/.05))*((a.z+b.z)/4+.6);g.strokeStyle=`rgba(150,140,255,${al.toFixed(3)})`;g.beginPath();g.moveTo(a.X,a.Y);g.lineTo(b.X,b.Y);g.stroke()}
+  P.sort((a,b)=>a.z-b.z);for(const q of P){const depth=(q.z+1)/2,c=1-q.p.r,tw=.75+.25*Math.sin(t*2+q.p.tw),sz=dpr*(.6+q.p.s*1.6+c*1.4)*q.k,al=(.35+.55*depth)*tw;
+    const w=Math.round(205+50*c),bl=255;g.fillStyle=`rgba(${Math.round(170+80*c)},${w},${bl},${al.toFixed(3)})`;g.beginPath();g.arc(q.X,q.Y,sz,0,6.283);g.fill();
+    if(q.p.s>.93){g.fillStyle=`rgba(200,195,255,${(.10*al).toFixed(3)})`;g.beginPath();g.arc(q.X,q.Y,sz*4,0,6.283);g.fill()}}
+  g.textAlign='center';g.textBaseline='middle';g.font=`300 ${Math.round(R*.34)}px Antonio, Sora, sans-serif`;
+  if('letterSpacing' in g)g.letterSpacing=Math.round(R*.04)+'px';g.shadowColor='rgba(160,150,255,.9)';g.shadowBlur=22*dpr;g.fillStyle='rgba(236,234,255,.95)';g.fillText('HAPPY',cx,cy+R*.62);g.shadowBlur=0;if('letterSpacing' in g)g.letterSpacing='0px';
   CC.raf=requestAnimationFrame(ccOrb)}
+let plxSmall=innerWidth<700;addEventListener('resize',()=>{const sm=innerWidth<700;if(sm!==plxSmall){plxSmall=sm;PLX.pts=null}});
 function ccToggle(on){CC.on=on;store.set('cc',on);document.body.classList.toggle('cc',on);$('cmd').hidden=!on;$('bCmd').classList.toggle('on',on);
   if(on){ccClock();ccRender();ccState(mode);if(!CC.raf)CC.raf=requestAnimationFrame(ccOrb)}}
 function ccAsk(t){if(!t)return;$('ccQ').value='';ask(t)}
