@@ -492,11 +492,12 @@ async function claudeRemote(msgs){
 }
 /* ---------- Hybrid brain: Claude in the cloud + OpenJarvis on this computer ---------- */
 cfg.local=store.get('local','');cfg.brain=store.get('brain','auto');cfg.localModel=store.get('localModel','');
+const lm=()=>/^(auto|default)?$/i.test(String(cfg.localModel||'').trim())?'':String(cfg.localModel).trim();
 const LOCAL={ok:false,model:'',checked:0,used:false};
 const localUrl=()=>String(cfg.local||'').trim().replace(/\/+$/,'');
 async function localPing(){if(!localUrl()){LOCAL.ok=false;return false}
   try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),2500);const r=await fetch(localUrl()+'/v1/models',{signal:ac.signal});clearTimeout(t);
-    if(!r.ok)throw 0;const j=await r.json();const ms=(j.data||j.models||[]).map(m=>m.id||m.name).filter(Boolean);LOCAL.ok=true;LOCAL.model=cfg.localModel||ms[0]||'';}catch(e){LOCAL.ok=false}
+    if(!r.ok)throw 0;const j=await r.json();const ms=(j.data||j.models||[]).map(m=>m.id||m.name).filter(Boolean);LOCAL.ok=true;LOCAL.model=lm()||ms[0]||'';}catch(e){LOCAL.ok=false}
   LOCAL.checked=Date.now();if(typeof ccRender==='function'&&CC.on)ccRender();return LOCAL.ok}
 function toOpenAI(msgs){const out=[{role:'system',content:systemPrompt()+'\nYou are running on the local OpenJarvis model. Keep answers short. Use tools when the user asks about projects, memory, automations or what to do first.'}];
   for(const m of msgs){if(typeof m.content==='string'){out.push({role:m.role,content:m.content});continue}
@@ -508,7 +509,7 @@ function toOpenAI(msgs){const out=[{role:'system',content:systemPrompt()+'\nYou 
   return out}
 async function localOnce(msgs){if(!localUrl())throw new HappyErr('local','OpenJarvis URL is not set (Settings).',0);
   if(!LOCAL.model&&!(await localPing()))throw new HappyErr('local','OpenJarvis is not running on this computer.',0);
-  const body={model:cfg.localModel||LOCAL.model,messages:toOpenAI(msgs),tools:TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}})),max_tokens:900,stream:false};
+  const body={model:lm()||LOCAL.model,messages:toOpenAI(msgs),tools:TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.input_schema}})),max_tokens:900,stream:false};
   const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),120000);let r;
   try{r=await fetch(localUrl()+'/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}catch(e){LOCAL.ok=false;throw new HappyErr('local','Could not reach OpenJarvis: '+e.message,0)}finally{clearTimeout(tm)}
   if(!r.ok){const t=await r.text();throw new HappyErr('local','OpenJarvis '+r.status+': '+t.slice(0,160),r.status)}
