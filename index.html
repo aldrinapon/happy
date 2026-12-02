@@ -88,6 +88,85 @@ button{position:relative}
 #legend i{width:11px;height:11px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 8px var(--c);flex:none}
 #legend b{width:11px;height:2px;border-radius:2px;flex:none;box-shadow:0 0 6px #5fe3ff}
 @media(max-width:600px){#legend{font-size:11px;padding:6px 8px}}
+
+/* ================= HAPPY Command Center mode ================= */
+#cmd{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:10px;background:radial-gradient(1200px 700px at 50% 35%,rgba(16,58,102,.55),transparent 70%),linear-gradient(#030b17,#020812);color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+#cmd[hidden]{display:none}
+body.cc .top,body.cc #dock,body.cc #say,body.cc #feed{display:none!important}
+body.cc #drawer{z-index:40}
+#cmd .cc-top{display:flex;align-items:center;gap:10px;min-width:0}
+#cmd .cc-brand{display:flex;align-items:center;gap:10px;padding-right:12px;border-right:1px solid var(--line)}
+#cmd .cc-brand h1{margin:0;font:700 18px/1 Sora,sans-serif;letter-spacing:5px}
+#cmd .cc-brand p{margin:3px 0 0;font-size:9px;letter-spacing:3.5px;color:var(--mute);text-transform:uppercase}
+#cmd .cc-clock{padding:0 12px;border-right:1px solid var(--line);white-space:nowrap}
+#cmd .cc-clock small{display:block;font-size:9px;letter-spacing:1px;color:var(--mute);text-transform:uppercase}
+#cmd .cc-clock b{font:700 19px/1.1 Sora,sans-serif}
+#cmd .cc-tabs{display:flex;gap:6px;flex:1;min-width:0;overflow:auto;scrollbar-width:none}
+#cmd .cc-tabs button{flex:1;min-width:120px;height:40px;border:1px solid rgba(79,195,255,.28);background:linear-gradient(180deg,rgba(14,48,84,.55),rgba(6,22,42,.6));color:#cfe9ff;font:700 12px Sora,sans-serif;letter-spacing:1px;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer}
+#cmd .cc-tabs button.on{background:linear-gradient(180deg,rgba(40,140,220,.55),rgba(10,60,110,.65));border-color:#4fc3ff;box-shadow:0 0 18px rgba(79,195,255,.35) inset;color:#fff}
+#cmd .cc-stat{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(6,22,42,.6);white-space:nowrap}
+#cmd .cc-stat small{display:block;font-size:9px;letter-spacing:1px;color:var(--mute)}
+#cmd .cc-stat b{font-size:10px;letter-spacing:.5px}
+#cmd .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;flex:none;display:inline-block}
+#cmd .dot.warn{background:#f5a623;box-shadow:0 0 8px #f5a623}#cmd .dot.bad{background:#ff5b6e;box-shadow:0 0 8px #ff5b6e}#cmd .dot.off{background:#5d7590;box-shadow:none}
+#cmd .cc-grid{display:grid;grid-template-columns:minmax(250px,1fr) minmax(380px,2.1fr) minmax(250px,1fr) minmax(230px,.9fr);gap:10px;min-height:0}
+#cmd .col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;scrollbar-width:thin}
+#cmd .cp{position:relative;border:1px solid rgba(79,195,255,.22);border-radius:10px;background:linear-gradient(180deg,rgba(9,30,55,.72),rgba(4,16,31,.78));padding:12px;box-shadow:0 0 0 1px rgba(0,0,0,.2) inset}
+#cmd .cp::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#4fc3ff,transparent);opacity:.6}
+#cmd .cp h3{margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;font:700 11px Sora,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#cfe9ff}
+#cmd .cp h3 small{font:600 10px Inter;color:#4fc3ff;letter-spacing:.5px;cursor:pointer}
+#cmd .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(79,195,255,.08)}
+#cmd .row2:last-child{border-bottom:0}
+#cmd .row2 span{color:#b9d4ee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmd .ok{color:#3ddc84}#cmd .warn{color:#f5a623}#cmd .bad{color:#ff5b6e}#cmd .mut{color:var(--mute)}
+#cmd .ring{width:96px;height:96px;flex:none;position:relative}
+#cmd .ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 22px Sora;color:#5ff0c8}
+#cmd .ring small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:1px;color:var(--mute)}
+#cmd .item{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border:1px solid rgba(79,195,255,.14);border-radius:8px;background:rgba(6,22,42,.5);margin-bottom:6px}
+#cmd .item:last-child{margin-bottom:0}
+#cmd .item b{display:block;font-size:12px;color:#e6f3ff}
+#cmd .item em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+#cmd .item .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:rgba(79,195,255,.12);color:#7fe3ff;flex:none;font-size:12px}
+#cmd .item button,#cmd .chip{margin-left:auto;flex:none;height:26px;padding:0 10px;border-radius:7px;border:1px solid rgba(79,195,255,.35);background:rgba(16,58,102,.5);color:#cfe9ff;font:600 10px Inter;letter-spacing:.5px;cursor:pointer}
+#cmd .chips{display:flex;flex-wrap:wrap;gap:6px}
+#cmd .chip{margin:0;height:auto;padding:6px 9px;text-align:left;line-height:1.3}
+#cmd .chip i{display:block;font-style:normal;color:var(--mute);font-size:10px}
+#cmd .core{display:grid;grid-template-columns:minmax(190px,.9fr) 1.6fr;gap:10px;flex:1;min-height:320px}
+#cmd .core h2{margin:0;font:700 26px Sora;letter-spacing:2px}
+#cmd .core .sub{margin:2px 0 12px;font:700 10px Sora;letter-spacing:2.5px;color:#4fc3ff}
+#cmd .diag{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(79,195,255,.08)}
+#cmd .diag .ic{width:28px;height:28px;border-radius:7px;border:1px solid rgba(79,195,255,.3);display:grid;place-items:center;color:#7fe3ff;flex:none}
+#cmd .diag b{display:block;font:700 10px Sora;letter-spacing:1px;text-transform:uppercase}
+#cmd .diag em{font-style:normal;font-size:11px;color:#3ddc84}
+#cmd .diag .v{margin-left:auto;font:700 12px ui-monospace,Menlo,monospace;color:#7fe3ff;text-align:right}
+#cmd #ccOrb{width:100%;height:100%;min-height:260px;display:block}
+#cmd .asst{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+#cmd .asst .st{display:grid;gap:6px;font:700 9px Sora;letter-spacing:1.5px;color:var(--mute)}
+#cmd .asst .st span{display:flex;gap:6px;align-items:center}#cmd .asst .st span.on{color:#7fe3ff;text-shadow:0 0 8px #4fc3ff}
+#cmd .asst .st span::before{content:"";width:7px;height:7px;border-radius:50%;border:1px solid currentColor}
+#cmd .asst .st span.on::before{background:#7fe3ff;box-shadow:0 0 8px #4fc3ff}
+#cmd .bigY{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 34px Sora;color:#f5c542;background:radial-gradient(circle at 35% 30%,rgba(245,197,66,.35),rgba(10,40,80,.9) 70%);border:2px solid rgba(245,197,66,.55);box-shadow:0 0 26px rgba(245,197,66,.35),0 0 60px rgba(79,195,255,.25);cursor:pointer;transition:transform .3s}
+#cmd .bigY.pulse{animation:ccp 1.1s ease-in-out infinite}@keyframes ccp{50%{transform:scale(1.07);box-shadow:0 0 40px rgba(245,197,66,.6),0 0 80px rgba(79,195,255,.4)}}
+#cmd .qa button{width:100%;display:flex;align-items:center;gap:10px;height:40px;margin-bottom:6px;padding:0 12px;border:1px solid rgba(79,195,255,.2);border-radius:8px;background:rgba(6,22,42,.55);color:#dceeff;font:700 11px Sora;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:left}
+#cmd .qa button:hover{border-color:#4fc3ff;box-shadow:0 0 14px rgba(79,195,255,.25) inset}
+#cmd .emg{border-color:rgba(255,91,110,.45)!important;background:linear-gradient(180deg,rgba(90,16,28,.65),rgba(40,8,14,.7))!important;color:#ffd5da!important}
+#cmd .rn{border:1px solid rgba(255,91,110,.5);background:rgba(90,16,28,.35);border-radius:8px;padding:8px 10px;color:#ff9aa6;font:600 13px Inter;display:flex;justify-content:space-between}
+#cmd .cc-bot{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:12px;align-items:center;border:1px solid rgba(79,195,255,.22);border-radius:12px;background:linear-gradient(180deg,rgba(9,30,55,.8),rgba(4,16,31,.9));padding:8px 12px}
+#cmd .cc-bot .bs{display:flex;gap:8px;align-items:center;padding-right:12px;border-right:1px solid var(--line);white-space:nowrap}
+#cmd .cc-bot .bs small{display:block;font-size:9px;color:var(--mute);letter-spacing:1px;text-transform:uppercase}
+#cmd .cc-cmd{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;min-width:0}
+#cmd .cc-cmd form{display:flex;gap:8px;min-width:0}
+#cmd .cc-cmd input{flex:1;min-width:0;height:40px;border-radius:9px;border:1px solid rgba(79,195,255,.35);background:rgba(3,12,24,.8);color:#fff;padding:0 12px;font:15px Inter}
+#cmd .cc-cmd .say b{display:block;font:700 12px Sora;letter-spacing:2px}
+#cmd .cc-cmd .say div{font-size:12px;color:var(--mute);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmd .tg{display:flex;gap:6px}
+#cmd .tg button{height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(79,195,255,.25);background:rgba(6,22,42,.6);color:#cfe9ff;font:600 11px Inter;cursor:pointer}
+#cmd .tg button.on{border-color:#3ddc84;color:#bff5d5}
+#cmd .mic{width:44px;height:44px;border-radius:50%;border:2px solid rgba(245,197,66,.6);background:radial-gradient(circle,rgba(245,197,66,.25),rgba(10,40,80,.9));color:#f5c542;font:700 11px Sora;cursor:pointer}
+#cmd .mic.on{animation:ccp 1s infinite}
+#bCmd.on{border-color:#4fc3ff}
+@media(max-width:1280px){#cmd .cc-grid{grid-template-columns:minmax(240px,1fr) minmax(360px,2fr) minmax(240px,1fr)}#cmd .colD{display:none}#cmd .cc-stat.hide-md{display:none}}
+@media(max-width:900px){#cmd{overflow:auto;grid-template-rows:auto auto auto}#cmd .cc-grid{grid-template-columns:1fr}#cmd .colD{display:flex}#cmd .col{overflow:visible}#cmd .core{grid-template-columns:1fr}#cmd .cc-clock,#cmd .cc-stat{display:none}#cmd .cc-bot{grid-template-columns:1fr;position:sticky;bottom:0}#cmd .cc-bot .bs{display:none}#cmd .cc-tabs button{min-width:96px;font-size:10px}#cmd .tg{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -98,6 +177,7 @@ button{position:relative}
   <div class="brand"><div class="bhead"><button type="button" class="y39" id="y39" aria-label="What is HAPPY? Yttrium, element 39" title="Yttrium (Y, element 39): the core that strengthens every app. Click for details."><small>39</small><b>Y</b><i>Yttrium</i></button><div><h1>HAPPY</h1><p class="acr"><b>H</b>ybrid <b>A</b>utomation &amp; <b>P</b>roject <b>P</b>ilot <b>Y</b>ttrium</p></div></div><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
     <ul id="legend" aria-label="Legend"><li><i style="--c:#00e5ff"></i><span data-i="lgApp">Apps at skills</span></li><li><i style="--c:#f5a623"></i><span data-i="lgActive">Ginagawa pa / for review</span></li><li><i style="--c:#7f9bb3"></i><span data-i="lgDone">Tapos na</span></li><li><i style="--c:#f5c542;border-width:3px"></i><span data-i="lgCore">Core ni Happy</span></li><li><b style="background:#5fe3ff"></b><span data-i="lgFlow">Daloy ng data / update</span></li></ul></div>
   <div class="tools">
+    <button id="bCmd" title="Command Center mode">Command</button>
     <button id="bLive" title="Tuloy-tuloy na usapan, full screen">Live</button>
     <button id="bWake" title="Laging nakikinig sa 'Happy'">Wake</button>
     <button id="bFeed">Feed</button>
@@ -114,6 +194,47 @@ button{position:relative}
   <button type="submit">Send</button>
 </form>
 <div id="live" aria-label="Live voice mode"><iframe id="liveF" title="Happy live" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none"></iframe><canvas id="lc"></canvas><button id="lpill" type="button"><i></i>LIVE · TAP TO STOP</button><button id="lmode" type="button">Avatar</button><div id="lcap" aria-live="polite"></div></div>
+<section id="cmd" hidden aria-label="HAPPY Command Center">
+  <header class="cc-top">
+    <div class="cc-brand"><div class="bigY" style="width:44px;height:44px;font-size:20px" id="ccLogo" title="What is HAPPY?">Y</div><div><h1>H.A.P.P.Y.</h1><p>Command Center</p></div></div>
+    <div class="cc-clock"><small id="ccDate"></small><b id="ccTime"></b></div>
+    <nav class="cc-tabs"><button class="on" type="button">Command Center</button><button type="button" id="ccTabCore">Y-39 Core</button><button type="button" id="ccTabLive">Live Voice</button><button type="button" id="ccTabSet">Settings</button></nav>
+    <div class="cc-stat hide-md"><span class="dot" id="ccSysDot"></span><div><small>SYSTEM STATUS</small><b id="ccSys">—</b></div></div>
+    <div class="cc-stat"><div><small>COMMANDER</small><b style="font-size:13px">Boss</b></div></div>
+  </header>
+  <div class="cc-grid">
+    <div class="col">
+      <div class="cp"><h3>System overview</h3><div style="display:flex;gap:10px;align-items:center"><div style="flex:1" id="ccOverview"></div><div class="ring"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(79,195,255,.15)" stroke-width="7"/><circle id="ccRing" cx="50" cy="50" r="42" fill="none" stroke="#5ff0c8" stroke-width="7" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s,stroke .5s"/></svg><b id="ccHealth">–</b><small id="ccHealthL">HEALTH</small></div></div></div>
+      <div class="cp"><h3>Connected apps <small id="ccAppsN"></small></h3><div id="ccApps"></div></div>
+      <div class="cp"><h3>Upcoming deadlines <small data-cc="pilot">PILOT ›</small></h3><div id="ccDue"></div></div>
+      <div class="cp"><h3>Important alerts <small id="ccAlertsN"></small></h3><div id="ccAlerts"></div></div>
+    </div>
+    <div class="col">
+      <div class="cp core"><div><h2>Y-39</h2><div class="sub">SYSTEM DIAGNOSTICS</div><div id="ccDiag"></div><div style="margin-top:10px;font:700 10px Sora;letter-spacing:1.5px">STATUS <span id="ccStatus" class="ok">OPTIMAL</span></div></div><canvas id="ccOrb"></canvas></div>
+      <div class="cp asst"><div class="bigY" id="ccY" title="Tap to talk">Y</div><div><div style="font:700 15px Sora;letter-spacing:3px;text-align:center">H.A.P.P.Y. AI CORE</div><div id="ccMode" style="text-align:center;font:700 10px Sora;letter-spacing:3px;color:#4fc3ff;margin:4px 0 10px">STANDBY</div><div id="ccSay" style="text-align:center;color:#b9d4ee;min-height:38px">Say “Happy…” with Wake on, or tap the Y to talk.</div></div><div class="st" id="ccSt"><span data-m="listening">LISTENING</span><span data-m="thinking">THINKING</span><span data-m="planning">PLANNING</span><span data-m="speaking">SPEAKING</span></div></div>
+    </div>
+    <div class="col">
+      <div class="cp"><h3>Active tasks <small data-cc="newtask">+ NEW</small></h3><div id="ccTasks"></div></div>
+      <div class="cp"><h3>Current operations <small id="ccOpsN"></small></h3><div id="ccOps"></div></div>
+      <div class="cp"><h3>Needs you <small id="ccNeedN" class="bad"></small></h3><div id="ccNeed"></div></div>
+      <div class="cp"><h3>Right now</h3><div id="ccNow"></div></div>
+      <div class="cp"><h3>Recent activity <small data-cc="feed">VIEW ALL</small></h3><div id="ccAct"></div></div>
+    </div>
+    <div class="col colD">
+      <div class="cp qa"><h3>Quick actions</h3><button type="button" data-cc="voice">🎙 Voice command</button><button type="button" data-cc="pilot">🧭 Project Pilot</button><button type="button" data-cc="brief">☀️ Briefing now</button><button type="button" data-cc="autos">🤖 Automations</button><button type="button" data-cc="scan">🛰 System scan</button></div>
+      <div class="cp"><h3>AI status <small id="ccAiN"></small></h3><div id="ccAi"></div></div>
+      <div class="cp"><h3>Your commands</h3><div id="ccHist"></div></div>
+      <div class="cp qa"><h3 class="bad">Emergency</h3><button type="button" class="emg" data-cc="stop">✋ Pause all automations</button><button type="button" data-cc="resume">▶️ Resume automations</button><button type="button" data-cc="take">🕹 Take control (chat)</button></div>
+    </div>
+  </div>
+  <footer class="cc-bot">
+    <div class="bs"><div class="bigY" style="width:30px;height:30px;font-size:14px;border-width:1px">Y</div><div><small>HAPPY OS</small><b>v2.0 · Y-39</b></div></div>
+    <div class="bs"><div><small>Weather</small><b id="ccWx">–</b></div></div>
+    <div class="bs"><span class="dot" id="ccNetDot"></span><div><small>Network</small><b id="ccNet">–</b></div></div>
+    <div class="cc-cmd"><button type="button" class="mic" id="ccMic">MIC</button><div style="min-width:0"><div class="say"><b id="ccReady">READY FOR YOUR COMMAND</b></div><form id="ccForm"><input id="ccQ" autocomplete="off" placeholder="e.g. what should I do first?  ·  every Friday 5pm remind me to invoice"><button type="submit" class="chip" style="height:40px;padding:0 14px">Send</button></form></div></div>
+    <div class="tg"><button type="button" id="ccSpeak">Speak</button><button type="button" id="ccWake">Wake</button><button type="button" id="ccCore">Core view</button></div>
+  </footer>
+</section>
 <dialog id="dlg">
   <h2 style="font:700 20px Sora;margin:0" data-i="setTitle">Settings ni Happy</h2>
   <label for="sUi" data-i="uiLang">Wika ng app</label><select id="sUi"><option value="fil">Filipino / Taglish</option><option value="en">English</option></select>
@@ -163,7 +284,7 @@ function applyLang(){document.documentElement.lang=cfg.ui==='en'?'en':'fil';docu
   try{document.getElementById('coreF').contentWindow.postMessage({type:'happy:lang',lang:cfg.ui},location.origin)}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let live=false,liveView=store.get('liveView','orb'),analyser=null,micStream=null,lvl=0;
-let projects=[],full=[],miya={},autos=[],messages=[],brain={core:{},notes:{}},lastId=0,mode='idle',view=store.get('view','graph'),history=[],selected=null,wake=false,armed=0;
+let hubRows=[],projects=[],full=[],miya={},autos=[],messages=[],brain={core:{},notes:{}},lastId=0,mode='idle',view=store.get('view','graph'),history=[],selected=null,wake=false,armed=0;
 document.body.classList.toggle('purple',cfg.theme==='purple');
 
 /* ---------- Supabase hub ---------- */
@@ -172,7 +293,7 @@ async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H
 async function pull(){
   if(!cfg.hub){setState(L('noHub'));return}
   try{
-    const st=await sb('hub_state?select=app,data,updated_at');
+    const st=await sb('hub_state?select=app,data,updated_at');hubRows=st;
     const at=x=>x&&x.updated_at?Date.parse(x.updated_at):0;
     const m=st.find(x=>x.app==='marcus'),mp=st.find(x=>x.app==='marcus_projects');full=(mp&&mp.data.projects)||[];
     // MARCUS publishes a short list ("marcus") and the full list ("marcus_projects"); use whichever is newer
@@ -187,8 +308,8 @@ async function pull(){
     if(lastId&&fresh.length)fresh.forEach(x=>spark(x.project||x.to_app||x.from_app));
     if(ms.length)lastId=Math.max(lastId,ms[0].id);
     messages=ms;renderFeed();layout();const sig=JSON.stringify(projects.map(p=>[p.name,p.status]));if(sig!==window._rsig){window._rsig=sig;sendRoster()}if(mode==='idle')setMode('idle');
-    if(selected)openNode(selected);
-  }catch(e){setState(L('hubErr'));console.warn(e)}
+    if(selected)openNode(selected);hubOk=true;if(CC.on)ccRender();
+  }catch(e){setState(L('hubErr'));console.warn(e);hubOk=false;if(CC.on)ccRender()}
 }
 const post=(to_app,kind,body,project)=>sb('hub_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({from_app:'happy',to_app,kind,body,project:project||null})});
 const saveBrain=()=>sb('hub_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({app:'happy',data:{core:brain.core,notes:brain.notes,updated:new Date().toISOString()},updated_at:new Date().toISOString()})});
@@ -769,9 +890,9 @@ addEventListener('unhandledrejection',e=>{console.warn('Happy (unhandled):',e.re
 addEventListener('error',e=>{console.warn('Happy (error):',e.message)});
 
 /* ---------- UI ---------- */
-function setMode(m){mode=m;toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':L('noHub')):L(m))}
+function setMode(m){mode=m;try{ccState(m)}catch(e){}toCore({type:'happy:state',state:m});if(live)toLive({type:'happy:state',state:m});setState(m==='idle'?(cfg.hub?'online · '+projects.length+' projects':L('noHub')):L(m))}
 function setState(s){$('state').textContent=s}
-function show(s){$('say').textContent=s;$('lcap').textContent=s==='…'?'':s}
+function show(s){$('say').textContent=s;$('lcap').textContent=s==='…'?'':s;const c=$('ccSay');if(c&&s)c.textContent=s}
 function tick(){const d=new Date(),h=+d.toLocaleString('en-US',{timeZone:'Asia/Manila',hour:'numeric',hour12:false});
   $('greet').textContent=(h<12?L('morning'):h<18?L('afternoon'):L('evening'))+(cfg.name?', '+cfg.name:'');
   $('clock').textContent=d.toLocaleString(L('locale'),{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}
@@ -786,6 +907,104 @@ $('sClose').onclick=()=>$('dlg').close();
 $('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;cfg.ui=$('sUi').value;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();applyLang();tick();weather();layout();pull()};
 addEventListener('keydown',e=>{if(live&&e.key==='Escape'){stopLive();return}if(e.key===' '&&document.activeElement===document.body&&!live){e.preventDefault();listen()}if(e.key==='Escape'){selected=null;$('drawer').classList.remove('on')}});
 addEventListener('resize',resize);
+/* ================= HAPPY Command Center mode ================= */
+const CC={on:false,t0:Date.now(),raf:0};let hubOk=false;
+const rowAt=app=>{const r=hubRows.find(x=>x.app===app);return r&&r.updated_at?Date.parse(r.updated_at):0};
+const agoMs=t=>!t?'never':ago(new Date(t).toISOString());
+function ccState(m){const map={listening:'LISTENING',thinking:'THINKING',speaking:'SPEAKING',idle:'STANDBY'};const el=$('ccMode');if(!el)return;el.textContent=map[m]||String(m||'').toUpperCase()||'STANDBY';
+  document.querySelectorAll('#ccSt span').forEach(s=>s.classList.toggle('on',s.dataset.m===m||(m==='thinking'&&s.dataset.m==='planning'&&history.length>0)));
+  $('ccY').classList.toggle('pulse',m!=='idle');$('ccMic').classList.toggle('on',m==='listening')}
+function ccHealth(){let h=100;const bot=rowAt('miya'),now=Date.now();const why=[];
+  if(!hubOk){h-=45;why.push('hub offline')}
+  if(!bot||now-bot>2*3600e3){h-=25;why.push('24/7 bot quiet')}
+  const stg=(hubRows.find(x=>x.app==='storage')||{}).data||{};const worst=Math.max(0,...((stg.items||[]).map(i=>i.pct||0)));if(worst>=70){h-=worst>=90?30:15;why.push('storage '+worst+'%')}
+  const pl=pilotPlan();const over=pl.filter(x=>x.why.some(w=>/overdue/.test(w))).length;if(over){h-=Math.min(20,over*7);why.push(over+' overdue')}
+  return{h:Math.max(5,h),why,worst,stg}}
+function ccRender(){if(!CC.on)return;const H=ccHealth(),pl=pilotPlan(),now=Date.now(),open=projects.filter(p=>!/complete|done|cancel/i.test(p.status||''));
+  const bot=rowAt('miya'),botOk=bot&&now-bot<2*3600e3;
+  // health ring + overview
+  $('ccHealth').textContent=H.h+'%';$('ccHealthL').textContent=H.h>=85?'OPTIMAL':H.h>=60?'FAIR':'DEGRADED';
+  const ring=$('ccRing');ring.style.strokeDashoffset=String(264*(1-H.h/100));ring.style.stroke=H.h>=85?'#5ff0c8':H.h>=60?'#f5c542':'#ff5b6e';
+  const db=(H.stg.items||[])[0],fs=(H.stg.items||[])[1];
+  $('ccOverview').innerHTML=[['Hub',hubOk?'<span class="ok">Online</span>':'<span class="bad">Offline</span>'],['24/7 bot',botOk?'<span class="ok">Alive · '+agoMs(bot)+'</span>':'<span class="warn">'+agoMs(bot)+'</span>'],['Database',db?db.pct+'%':'–'],['File storage',fs?fs.pct+'%':'–'],['Open projects',open.length+' / '+projects.length],['Memory',Object.keys(brain.core).length+' core · '+Object.keys(brain.notes).length+' notes'],['Session',Math.floor((now-CC.t0)/60000)+' min']].map(([k,v])=>`<div class="row2"><span>${k}</span><b>${v}</b></div>`).join('');
+  // apps
+  const lastFrom=a=>{const m=messages.find(x=>x.from_app===a);return m?Date.parse(m.created_at):0};
+  const apps=[['MARCUS',rowAt('marcus_projects'),7*864e5],['Lu',lastFrom('lu'),14*864e5],['MIYA',rowAt('miya'),2*3600e3],['Telegram bot',bot,2*3600e3],['GitHub',lastFrom('github'),30*864e5],['Calendar · Gmail · Drive',lastFrom('lu'),30*864e5]];
+  let onl=0;$('ccApps').innerHTML=apps.map(([n,t,lim])=>{const ok=t&&now-t<lim;if(ok)onl++;return `<div class="row2"><span>${esc(n)}</span><b class="${ok?'ok':t?'warn':'mut'}">${ok?'Online':t?'Idle · '+agoMs(t):'Not linked'} <span class="dot ${ok?'':t?'warn':'off'}"></span></b></div>`}).join('');
+  $('ccAppsN').textContent=onl+' ONLINE';
+  // deadlines
+  const today=todayMNL();const due=open.filter(p=>p.due).map(p=>({p,d:dLeft(p.due,today)})).filter(x=>!isNaN(x.d)).sort((a,b)=>a.d-b.d).slice(0,5);
+  $('ccDue').innerHTML=due.length?due.map(({p,d})=>`<div class="row2"><span>${esc(p.name)}</span><b class="${d<0?'bad':d<=3?'warn':'ok'}">${d<0?'overdue '+(-d)+'d':d===0?'today':'in '+d+'d'}</b></div>`).join(''):'<div class="mut">No deadlines set. Add dates in MARCUS so the Pilot can warn you early.</div>';
+  // alerts
+  const al=[];pl.forEach(x=>{if(x.why.some(w=>/overdue/.test(w)))al.push(['⏰',x.name,'Overdue','pilot']);else if(x.why.some(w=>/no update/.test(w)))al.push(['💤',x.name,x.why.find(w=>/no update/.test(w)),'pilot'])});
+  if(H.worst>=70)al.push(['💾','Storage '+H.worst+'%','Getting full','scan']);if(!botOk)al.push(['🛰','24/7 bot','No heartbeat in 2h','scan']);if(!due.length&&open.length)al.push(['📅','No deadlines','Add due dates in MARCUS','pilot']);
+  $('ccAlertsN').textContent=al.length?al.length+' ACTIVE':'ALL CLEAR';
+  $('ccAlerts').innerHTML=al.slice(0,4).map(a=>`<div class="item"><div class="ic">${a[0]}</div><div><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div><button type="button" data-cc="${a[3]}">Open</button></div>`).join('')||'<div class="mut">Nothing needs attention. 🎉</div>';
+  // diagnostics
+  const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  $('ccDiag').innerHTML=[['🧠','AI model',cfg.key?'Active':'Cloud brain only',(cfg.model||'').replace('claude-','')],['🔌','Connected apps','Linked',onl+' of '+apps.length],['🎙','Voice',sr?'Ready to listen':'Text only',sr?'On':'Off'],['🤖','Automations','Routines',autos.filter(a=>!a.paused).length+' active'],['🧭','Project Pilot','Ranked',pl.length+' open'],['💾','Storage','Used',db?db.pct+'%':'–'],['⏱','Running for','This session',Math.floor((now-CC.t0)/60000)+'m']].map(r=>`<div class="diag"><div class="ic">${r[0]}</div><div><b>${r[1]}</b><em>${r[2]}</em></div><div class="v">${esc(r[3])}</div></div>`).join('');
+  const st=$('ccStatus');st.textContent=H.h>=85?'OPTIMAL':H.h>=60?'FAIR':'DEGRADED';st.className=H.h>=85?'ok':H.h>=60?'warn':'bad';
+  $('ccSys').textContent=H.h>=85?'ALL SYSTEMS OPERATIONAL':H.why.join(' · ').toUpperCase();$('ccSysDot').className='dot '+(H.h>=85?'':H.h>=60?'warn':'bad');
+  // tasks = next steps of the top projects
+  const tasks=pl.filter(x=>x.next).slice(0,4);
+  $('ccTasks').innerHTML=tasks.length?tasks.map(x=>`<div class="item"><div class="ic">▸</div><div><b>${esc(x.next)}</b><em>${esc(x.name)} · ${x.progress}%</em></div></div>`).join(''):'<div class="mut">No next steps yet. Add subtasks in MARCUS, or tap + NEW.</div>';
+  // operations = automations
+  const act=autos.filter(a=>!a.paused);$('ccOpsN').textContent=act.length+' RUNNING';
+  $('ccOps').innerHTML=(act.length?act.slice(0,4).map(a=>`<div class="item"><div class="ic">🤖</div><div><b>${esc(a.title)}</b><em>${esc(autoLine(a).split(' — ').slice(1).join(' — '))}</em></div></div>`).join(''):'<div class="mut" style="margin-bottom:8px">No routines yet. Try one:</div>')+
+   (act.length<3?`<div class="chips"><button type="button" class="chip" data-fill="Every Friday 5pm remind me to send invoices">Weekly invoices<i>Fri 5pm reminder</i></button><button type="button" class="chip" data-fill="Every weekday 9am send me the pilot plan">Daily plan<i>weekdays 9am</i></button><button type="button" class="chip" data-fill="Every Monday 8am tell MARCUS to review all project deadlines">Deadline review<i>Mon 8am → MARCUS</i></button></div>`:'');
+  // needs you
+  const need=pl.filter(x=>x.why.some(w=>/overdue|review/.test(w)));$('ccNeedN').textContent=need.length||'';
+  $('ccNeed').innerHTML=need.length?need.slice(0,4).map(x=>`<div class="item"><div class="ic">❗</div><div><b>${esc(x.name)}</b><em>${esc(x.why.join(', '))}</em></div><button type="button" data-ask="${esc('What should I do next on '+x.name+'?')}">Ask</button></div>`).join(''):'<div class="mut">Nothing is waiting on you right now.</div>';
+  // right now
+  const top=pl[0];$('ccNow').innerHTML=top?`<div class="rn"><span>▲ Do first: ${esc(top.name)}</span><b>${top.progress}%</b></div><div class="mut" style="margin-top:6px">${esc(top.why.join(', ')||'steady')}${top.next?' · next: '+esc(top.next):''}</div>`:'<div class="mut">All projects done. 🎉</div>';
+  // activity
+  $('ccAct').innerHTML=messages.slice(0,6).map(m=>`<div class="row2"><span><b style="color:#7fe3ff">${esc(m.from_app)}→${esc(m.to_app)}</b> ${esc((m.body||'').slice(0,70))}</span><em class="mut" style="font-style:normal;flex:none">${esc(ago(m.created_at))}</em></div>`).join('')||'<div class="mut">No hub activity yet.</div>';
+  // AI status
+  const ai=[['Claude (this browser)',cfg.key?'Connected':'No key',!!cfg.key],['HAPPY cloud brain',botOk?'Online 24/7':'Quiet',botOk],['Telegram',botOk?'Connected':'Unknown',botOk],['Lu bridge',lastFrom('lu')?'Linked':'Waiting',!!lastFrom('lu')]];
+  $('ccAiN').textContent=ai.filter(a=>a[2]).length+' CONNECTED';
+  $('ccAi').innerHTML=ai.map(a=>`<div class="row2"><span>${a[0]}</span><b class="${a[2]?'ok':'mut'}">${a[1]}</b></div>`).join('');
+  // command history
+  const hs=history.filter(h=>h.role==='user'&&typeof h.content==='string').slice(-5).reverse();
+  $('ccHist').innerHTML=hs.length?hs.map(h=>`<div class="row2"><span>○ ${esc(h.content.slice(0,80))}</span></div>`).join(''):'<div class="mut">Your requests this session show here.</div>';
+  // bottom bar
+  $('ccWx').textContent=($('wx').textContent||'–').split('·').slice(0,2).join('·');
+  const net=navigator.onLine&&hubOk;$('ccNet').textContent=net?'Good':navigator.onLine?'Hub offline':'Offline';$('ccNetDot').className='dot '+(net?'':'bad');
+  $('ccSpeak').classList.toggle('on',!!cfg.talk);$('ccWake').classList.toggle('on',!!wake)}
+function ccClock(){if(!CC.on)return;const d=new Date();$('ccDate').textContent=d.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'});$('ccTime').textContent=d.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}
+setInterval(ccClock,1000);setInterval(()=>{if(CC.on&&!document.hidden)ccRender()},20000);
+// animated Y-39 core orb (original design: sphere of points + orbit rings)
+function ccOrb(){const cv=$('ccOrb');if(!cv||!CC.on){CC.raf=0;return}const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=performance.now()/1000,cx=W/2,cy=Hh*.48,R=Math.min(W,Hh)*.3,busy=mode!=='idle';
+  g.clearRect(0,0,W,Hh);const grd=g.createRadialGradient(cx,cy,R*.1,cx,cy,R*1.6);grd.addColorStop(0,'rgba(60,150,255,.35)');grd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grd;g.fillRect(0,0,W,Hh);
+  for(let k=0;k<3;k++){g.save();g.translate(cx,cy);g.rotate(t*(.15+k*.07)*(k%2?-1:1)+k);g.strokeStyle=k===1?'rgba(245,197,66,.45)':'rgba(79,195,255,.35)';g.lineWidth=dpr*(k===1?1.4:1);g.beginPath();g.ellipse(0,0,R*(1.35+k*.18),R*(.42+k*.08),0,0,Math.PI*2);g.stroke();g.restore()}
+  const n=380,sp=busy?.9:.35;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),a=i*2.39996+t*sp,x=Math.cos(a)*rr,z=Math.sin(a)*rr;const s=(z+1.6)/2.6;g.fillStyle=`rgba(${120+60*s|0},${200+40*s|0},255,${.25+.6*s})`;g.fillRect(cx+x*R-dpr,cy+y*R-dpr,dpr*(1.2+s*1.4),dpr*(1.2+s*1.4))}
+  g.textAlign='center';g.fillStyle='#bfefff';g.shadowColor='#4fc3ff';g.shadowBlur=18*dpr;g.font=`700 ${Math.round(R*.42)}px Sora,sans-serif`;g.fillText('HAPPY',cx,cy+R*.14);g.shadowBlur=0;
+  g.fillStyle='#f5c542';g.font=`700 ${Math.round(R*.12)}px Sora,sans-serif`;g.fillText('Y-39  CORE',cx,cy+R*.42);
+  for(let k=0;k<5;k++){g.strokeStyle=`rgba(79,195,255,${.28-k*.05})`;g.lineWidth=dpr;g.beginPath();g.ellipse(cx,cy+R*1.55,R*(.6+k*.28+(busy?Math.sin(t*4+k)*.03:0)),R*(.1+k*.04),0,0,Math.PI*2);g.stroke()}
+  CC.raf=requestAnimationFrame(ccOrb)}
+function ccToggle(on){CC.on=on;store.set('cc',on);document.body.classList.toggle('cc',on);$('cmd').hidden=!on;$('bCmd').classList.toggle('on',on);
+  if(on){ccClock();ccRender();ccState(mode);if(!CC.raf)CC.raf=requestAnimationFrame(ccOrb)}}
+function ccAsk(t){if(!t)return;$('ccQ').value='';ask(t)}
+$('bCmd').onclick=()=>ccToggle(true);$('ccTabCore').onclick=$('ccCore').onclick=()=>ccToggle(false);
+$('ccTabLive').onclick=()=>{ccToggle(false);startLive()};$('ccTabSet').onclick=()=>$('bSet').click();
+$('ccForm').onsubmit=e=>{e.preventDefault();ccAsk($('ccQ').value.trim())};
+$('ccMic').onclick=$('ccY').onclick=()=>listen();$('ccLogo').onclick=()=>openAbout();
+$('ccSpeak').onclick=()=>{cfg.talk=!cfg.talk;store.set('talk',cfg.talk);if(!cfg.talk)speechSynthesis.cancel();ccRender()};
+$('ccWake').onclick=()=>{$('bWake').click();setTimeout(ccRender,300)};
+$('cmd').addEventListener('click',async e=>{const f=e.target.closest('[data-fill]'),a=e.target.closest('[data-ask]'),c=e.target.closest('[data-cc]');
+  if(f){$('ccQ').value=f.dataset.fill;$('ccQ').focus();return}if(a){ccAsk(a.dataset.ask);return}if(!c)return;const k=c.dataset.cc;
+  if(k==='pilot')openNode('Pilot');else if(k==='autos')openNode('Automations');else if(k==='voice')listen();
+  else if(k==='brief')ccAsk('Give me my briefing now: top priorities, deadlines and what changed today.');
+  else if(k==='scan'){await pull();ccAsk('Run a system scan: check projects, automations, storage and the apps, and tell me anything that needs attention.')}
+  else if(k==='feed'){ccToggle(false);if(!document.body.classList.contains('show-feed'))$('bFeed').click()}
+  else if(k==='newtask'){$('ccQ').value='Tell MARCUS to add a task: ';$('ccQ').focus()}
+  else if(k==='take'){$('ccQ').focus()}
+  else if(k==='stop'||k==='resume'){const on=k==='resume';if(!autos.length){show('No automations yet.');return}
+    if(!on&&!confirm('Pause ALL automations? Nothing will run until you resume.'))return;autos.forEach(x=>x.paused=!on);try{await saveAutos();show(on?'All automations resumed.':'All automations paused.')}catch(err){show('Could not save: '+err.message)}ccRender()}});
+addEventListener('online',()=>CC.on&&ccRender());addEventListener('offline',()=>CC.on&&ccRender());
+if(store.get('cc',false))setTimeout(()=>ccToggle(true),50);
+
 resize();tick();setInterval(tick,30000);weather();setInterval(weather,1800000);requestAnimationFrame(draw);
 pull();setInterval(()=>{if(!document.hidden)pull()},12000);
 applyLang();show(cfg.hub&&cfg.key?L('hi'):L('hiSetup'));
