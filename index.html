@@ -317,7 +317,7 @@ async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H
 async function pull(){
   if(!cfg.hub){setState(L('noHub'));return}
   try{
-    const st=await sb('hub_state?select=app,data,updated_at');hubRows=st;if(!st.length){hubOk=false;setState(cfg.ui==='en'?'hub key not accepted · check Settings':'mali ang hub key · tingnan ang Settings');if(CC.on)ccRender();return}
+    const st=await sb('hub_state?select=app,data,updated_at');hubRows=st;if(!st.length){hubOk=false;setState((cfg.ui==='en'?'hub key not accepted':'mali ang hub key')+' ('+String(cfg.hub||'').length+' characters) · check Settings');if(CC.on)ccRender();return}
     const at=x=>x&&x.updated_at?Date.parse(x.updated_at):0;
     const m=st.find(x=>x.app==='marcus'),mp=st.find(x=>x.app==='marcus_projects');full=(mp&&mp.data.projects)||[];
     // MARCUS publishes a short list ("marcus") and the full list ("marcus_projects"); use whichever is newer
@@ -960,7 +960,7 @@ $('bFeed').onclick=()=>{document.body.classList.toggle('show-feed');$('bFeed').c
 $('bSet').onclick=()=>{$('sUi').value=cfg.ui;$('sName').value=cfg.name;$('sHub').value=cfg.hub;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('sTheme').value=cfg.theme;$('sTalk').checked=cfg.talk;$('dlg').showModal()};
 $('bLang').onclick=()=>{cfg.ui=cfg.ui==='en'?'fil':'en';cfg.lang=cfg.ui==='en'?'en-US':'fil-PH';store.set('ui',cfg.ui);store.set('lang',cfg.lang);const was=$('say').textContent;applyLang();tick();weather();setMode(mode);const o=I18N[cfg.ui==='en'?'fil':'en'];if(was===o.hi)show(L('hi'));else if(was===o.hiSetup)show(L('hiSetup'))};
 $('sClose').onclick=()=>$('dlg').close();
-$('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.trim();cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;cfg.ui=$('sUi').value;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();applyLang();tick();weather();layout();pull()};
+$('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.hub=$('sHub').value.replace(/[\s"'`]/g,'');cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim()||'claude-haiku-5-5';cfg.lang=$('sLang').value;cfg.theme=$('sTheme').value;cfg.talk=$('sTalk').checked;cfg.ui=$('sUi').value;for(const k in cfg)store.set(k,cfg[k]);document.body.classList.toggle('purple',cfg.theme==='purple');$('dlg').close();applyLang();tick();weather();layout();pull()};
 addEventListener('keydown',e=>{if(live&&e.key==='Escape'){stopLive();return}if(e.key===' '&&document.activeElement===document.body&&!live){e.preventDefault();listen()}if(e.key==='Escape'){selected=null;$('drawer').classList.remove('on')}});
 addEventListener('resize',resize);
 /* ================= HAPPY Command Center mode ================= */
