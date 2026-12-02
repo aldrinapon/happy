@@ -166,7 +166,7 @@ body.cc #drawer{z-index:40}
 #cmd .mic.on{animation:ccp 1s infinite}
 #bCmd.on{border-color:#4fc3ff}
 @media(max-width:1280px){#cmd .cc-grid{grid-template-columns:minmax(240px,1fr) minmax(360px,2fr) minmax(240px,1fr)}#cmd .colD{display:none}#cmd .cc-stat.hide-md{display:none}}
-@media(max-width:900px){#cmd{overflow:auto;grid-template-rows:auto auto auto}#cmd .cc-grid{grid-template-columns:1fr}#cmd .colD{display:flex}#cmd .col{overflow:visible}#cmd .core{grid-template-columns:1fr}#cmd .cc-clock,#cmd .cc-stat{display:none}#cmd .cc-bot{grid-template-columns:1fr;position:sticky;bottom:0}#cmd .cc-bot .bs{display:none}#cmd .cc-tabs button{min-width:96px;font-size:10px}#cmd .tg{flex-wrap:wrap}}
+@media(max-width:900px){#cmd{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0}#cmd .cc-top{flex-wrap:wrap;margin-bottom:10px}#cmd .cc-tabs{flex-basis:100%;order:3}#cmd .cc-grid{display:block}#cmd .col,#cmd .colD{display:block;overflow:visible}#cmd .cp{margin-bottom:10px}#cmd .core{display:block;min-height:0}#cmd #ccOrb{height:240px;min-height:240px;margin-top:8px}#cmd .asst{grid-template-columns:auto 1fr}#cmd .asst .st{display:none}#cmd .cc-clock,#cmd .cc-stat{display:none}#cmd .cc-bot{grid-template-columns:1fr;position:sticky;bottom:0;z-index:2;margin:0 -10px;border-radius:12px 12px 0 0}#cmd .cc-bot .bs{display:none}#cmd .cc-tabs button{min-width:96px;font-size:10px}#cmd .tg{flex-wrap:wrap}}
 </style>
 </head>
 <body>
