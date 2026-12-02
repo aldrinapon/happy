@@ -176,6 +176,10 @@ body.cc #drawer{z-index:40}
 #bCmd.on{border-color:#4fc3ff}
 @media(max-width:1280px){#cmd .cc-grid{grid-template-columns:minmax(240px,1fr) minmax(360px,2fr) minmax(240px,1fr)}#cmd .colD{display:none}#cmd .cc-stat.hide-md{display:none}}
 @media(max-width:900px){#cmd{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0}#cmd .cc-top{flex-wrap:wrap;margin-bottom:10px}#cmd .cc-tabs{flex-basis:100%;order:3}#cmd .cc-grid{display:block}#cmd .col,#cmd .colD{display:block;overflow:visible}#cmd .cp{margin-bottom:10px}#cmd .core{display:block;min-height:0}#cmd #ccOrb{height:340px;min-height:340px;margin-top:8px}#cmd .asst{grid-template-columns:auto 1fr}#cmd .asst .st{display:none}#cmd .cc-clock,#cmd .cc-stat{display:none}#cmd .cc-bot{grid-template-columns:1fr;position:sticky;bottom:0;z-index:2;margin:0 -10px;border-radius:12px 12px 0 0}#cmd .cc-bot .bs{display:none}#cmd .cc-tabs button{min-width:96px;font-size:10px}#cmd .tg{flex-wrap:wrap}}
+/* Clean view: only the core, Happy's voice line and the chat box stay */
+body.clean #fx,body.clean .brand,body.clean #legend,body.clean #curRing,body.clean #curDot{display:none!important}
+body.clean .tools button:not(#bClean){display:none}
+body.clean #bClean{opacity:.45}body.clean #bClean:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -187,6 +191,7 @@ body.cc #drawer{z-index:40}
   <div class="brand"><div class="bhead"><button type="button" class="y39" id="y39" aria-label="What is HAPPY? Yttrium, element 39" title="Yttrium (Y, element 39): the core that strengthens every app. Click for details."><small>39</small><b>Y</b><i>Yttrium</i></button><div><h1>HAPPY</h1><p class="acr"><b>H</b>ybrid <b>A</b>utomation &amp; <b>P</b>roject <b>P</b>ilot <b>Y</b>ttrium</p></div></div><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
     <ul id="legend" aria-label="Legend"><li><i style="--c:#00e5ff"></i><span data-i="lgApp">Apps at skills</span></li><li><i style="--c:#f5a623"></i><span data-i="lgActive">Ginagawa pa / for review</span></li><li><i style="--c:#7f9bb3"></i><span data-i="lgDone">Tapos na</span></li><li><i style="--c:#f5c542;border-width:3px"></i><span data-i="lgCore">Core ni Happy</span></li><li><b style="background:#5fe3ff"></b><span data-i="lgFlow">Daloy ng data / update</span></li></ul></div>
   <div class="tools">
+    <button id="bClean" title="Clean view: hide the effects, lines, info and buttons (tap again to bring them back)">Clean</button>
     <button id="bInstall" title="Install HAPPY as an app on this computer" hidden>⬇ Install app</button>
     <button id="bCmd" title="Command Center mode">Command</button>
     <button id="bOrb" title="Core style: classic orb or plexus cloud">Orb</button>
@@ -1022,6 +1027,15 @@ function applyView(){const plx=VIEW.orb==='plexus';$('coreF').style.display=plx?
   $('bOrb').textContent=plx?'Orb: Plexus':'Orb: Classic';$('bNodes').textContent=VIEW.nodes?'Nodes: on':'Nodes: off';$('bNodes').classList.toggle('on',VIEW.nodes);$('bNodes').disabled=plx;
   const lg=$('legend');if(lg)lg.style.display=(plx||!VIEW.nodes)?'none':'';if(typeof sendRoster==='function')sendRoster();
   if(plx&&!VIEW.raf)VIEW.raf=requestAnimationFrame(coreLoop)}
+// ---------- Clean view ----------
+VIEW.clean=store.get('clean',false);
+function cleanCore(){try{const d=$('coreF').contentDocument;if(!d||!d.body)return;
+  if(!d.getElementById('hxClean')){const st=d.createElement('style');st.id='hxClean';st.textContent='html.hx-clean svg:has(#rw-glow),html.hx-clean [data-hx=bg]{display:none!important}';d.head.appendChild(st)}
+  d.querySelectorAll('canvas').forEach(c=>{if(!c.closest('.apex-orb-wrap')){const b=c.getBoundingClientRect();if(b.width>=innerWidth*.8&&b.height>=innerHeight*.5)c.dataset.hx='bg'}});
+  d.documentElement.classList.toggle('hx-clean',VIEW.clean)}catch(e){}}
+function applyClean(){document.body.classList.toggle('clean',VIEW.clean);$('bClean').textContent=VIEW.clean?'Show UI':'Clean';$('bClean').classList.toggle('on',VIEW.clean);cleanCore()}
+$('bClean').onclick=()=>{VIEW.clean=!VIEW.clean;store.set('clean',VIEW.clean);applyClean()};
+$('coreF').addEventListener('load',()=>setTimeout(cleanCore,600));setInterval(()=>{if(VIEW.clean)cleanCore()},3000);setTimeout(applyClean,0);
 $('bOrb').onclick=()=>{VIEW.orb=VIEW.orb==='plexus'?'classic':'plexus';store.set('orb',VIEW.orb);applyView()};
 $('bNodes').onclick=()=>{VIEW.nodes=!VIEW.nodes;store.set('nodes',VIEW.nodes);applyView()};
 // ---------- install as a PC app (PWA) ----------
