@@ -1,0 +1,21 @@
+{
+  "name": "HAPPY · Hybrid Automation & Project Pilot",
+  "short_name": "HAPPY",
+  "description": "Boss's 24/7 brain: projects, automations, Project Pilot and every app in one place.",
+  "id": "/happy/",
+  "start_url": "/happy/?source=app",
+  "scope": "/happy/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#030b17",
+  "theme_color": "#030b17",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Command Center", "url": "/happy/?mode=cc" },
+    { "name": "Core view", "url": "/happy/?mode=core" }
+  ]
+}

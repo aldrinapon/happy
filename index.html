@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04101f">
 <title>HAPPY · Hybrid Automation & Project Pilot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#030b17">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HAPPY">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@200;300;400&family=Sora:wght@300;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -132,6 +139,8 @@ body.cc #drawer{z-index:40}
 #cmd .chip{margin:0;height:auto;padding:6px 9px;text-align:left;line-height:1.3}
 #cmd .chip i{display:block;font-style:normal;color:var(--mute);font-size:10px}
 #cmd .core{display:grid;grid-template-columns:minmax(190px,.9fr) 1.6fr;gap:10px;flex:1;min-height:320px}
+#cmd .core>div:first-child{display:flex;flex-direction:column;min-height:0}
+#cmd #ccDiag{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 #cmd .core h2{margin:0;font:300 32px Antonio,Sora,sans-serif;letter-spacing:5px}
 #cmd .core .sub{margin:2px 0 12px;font:700 10px Sora;letter-spacing:2.5px;color:#4fc3ff}
 #cmd .diag{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(79,195,255,.08)}
@@ -171,13 +180,17 @@ body.cc #drawer{z-index:40}
 </head>
 <body>
 <iframe id="coreF" src="core/?v=3" title="Happy core" style="position:fixed;left:0;top:0;width:100%;height:calc(100% - 84px - env(safe-area-inset-bottom));border:0;background:#050b14"></iframe>
+<canvas id="plxCore" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:calc(100% - 84px - env(safe-area-inset-bottom));display:none;background:radial-gradient(1100px 700px at 50% 45%,#0c1d38,#030b17 70%)"></canvas>
 <canvas id="c" aria-label="Happy core and your apps and projects" style="display:none"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas><div id="curRing" aria-hidden="true"></div><div id="curDot" aria-hidden="true"></div>
 <div class="top">
   <div class="brand"><div class="bhead"><button type="button" class="y39" id="y39" aria-label="What is HAPPY? Yttrium, element 39" title="Yttrium (Y, element 39): the core that strengthens every app. Click for details."><small>39</small><b>Y</b><i>Yttrium</i></button><div><h1>HAPPY</h1><p class="acr"><b>H</b>ybrid <b>A</b>utomation &amp; <b>P</b>roject <b>P</b>ilot <b>Y</b>ttrium</p></div></div><p id="wx"></p><p id="greet"></p><p id="clock"></p><div id="state">offline</div>
     <ul id="legend" aria-label="Legend"><li><i style="--c:#00e5ff"></i><span data-i="lgApp">Apps at skills</span></li><li><i style="--c:#f5a623"></i><span data-i="lgActive">Ginagawa pa / for review</span></li><li><i style="--c:#7f9bb3"></i><span data-i="lgDone">Tapos na</span></li><li><i style="--c:#f5c542;border-width:3px"></i><span data-i="lgCore">Core ni Happy</span></li><li><b style="background:#5fe3ff"></b><span data-i="lgFlow">Daloy ng data / update</span></li></ul></div>
   <div class="tools">
+    <button id="bInstall" title="Install HAPPY as an app on this computer" hidden>⬇ Install app</button>
     <button id="bCmd" title="Command Center mode">Command</button>
+    <button id="bOrb" title="Core style: classic orb or plexus cloud">Orb</button>
+    <button id="bNodes" title="Show or hide the apps and projects around the core">Nodes</button>
     <button id="bLive" title="Tuloy-tuloy na usapan, full screen">Live</button>
     <button id="bWake" title="Laging nakikinig sa 'Happy'">Wake</button>
     <button id="bFeed">Feed</button>
@@ -200,6 +213,7 @@ body.cc #drawer{z-index:40}
     <div class="cc-clock"><small id="ccDate"></small><b id="ccTime"></b></div>
     <nav class="cc-tabs"><button class="on" type="button">Command Center</button><button type="button" id="ccTabCore">Y-39 Core</button><button type="button" id="ccTabLive">Live Voice</button><button type="button" id="ccTabSet">Settings</button></nav>
     <div class="cc-stat hide-md"><span class="dot" id="ccSysDot"></span><div><small>SYSTEM STATUS</small><b id="ccSys">—</b></div></div>
+    <button type="button" class="chip" id="ccInstall" hidden style="height:40px;padding:0 12px">⬇ Install app</button>
     <div class="cc-stat"><div><small>COMMANDER</small><b style="font-size:13px">Boss</b></div></div>
   </header>
   <div class="cc-grid">
@@ -835,7 +849,7 @@ let keyName={};
 function toCore(m){try{$('coreF').contentWindow.postMessage(m,location.origin)}catch(e){}}
 function toLive(m){try{$('liveF').contentWindow.postMessage(m,location.origin)}catch(e){}}
 function sendRoster(){keyName={};const nodes=[...APPS.map(a=>({key:'app-'+slug(a.name),name:a.name,kind:'app'})),...projects.map(p=>({key:'p-'+slug(p.name),name:(n=>n.length>16?n.slice(0,15)+'…':n)((p.name||'').replace(/\s*\(.*\)/,'')),full:p.name,kind:/complete|done/i.test(p.status)?'done':/review/i.test(p.status)?'review':'active'}))];
-  nodes.forEach(n=>keyName[n.key]=n.full||n.name);toCore({type:'happy:roster',nodes:nodes.map(({key,name,kind})=>({key,name,kind}))})}
+  nodes.forEach(n=>keyName[n.key]=n.full||n.name);toCore({type:'happy:roster',nodes:VIEW.nodes?nodes.map(({key,name,kind})=>({key,name,kind})):[]})}
 const coreState=()=>mode==='idle'?'idle':mode;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
   if(d.type==='happy:ready'){if(d.view==='core'){sendRoster();toCore({type:'happy:lang',lang:cfg.ui});toCore({type:'happy:state',state:coreState()})}else toLive({type:'happy:state',state:coreState()})}
@@ -977,32 +991,52 @@ const PLX={pts:null,links:null};
 function plxInit(){const N=innerWidth<700?420:820,pts=[];for(let i=0;i<N;i++){const u=Math.random(),v=Math.random(),w=Math.random(),th=2*Math.PI*u,ph=Math.acos(2*v-1),r=Math.pow(w,.9);pts.push({x:r*Math.sin(ph)*Math.cos(th),y:r*Math.sin(ph)*Math.sin(th)*.92,z:r*Math.cos(ph),r,s:Math.random(),tw:Math.random()*6.28})}
   const links=[];for(let i=0;i<N;i++){const a=pts[i],near=[];for(let j=0;j<N;j++){if(i===j)continue;const b=pts[j],d=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;if(d<.03)near.push([d,j])}near.sort((p,q)=>p[0]-q[0]);near.slice(0,4).forEach(([d,j])=>{if(j>i)links.push([i,j,d])})}
   PLX.pts=pts;PLX.links=links}
-function ccOrb(){const cv=$('ccOrb');if(!cv||!CC.on){CC.raf=0;return}const rc=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+// one plexus renderer for both places; the composition (cloud + name + acronym) is centred so there is no dead space
+function plexusFrame(cv,big){const rc=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(!rc.width||!rc.height)return;
   if(cv.width!==Math.round(rc.width*dpr)||cv.height!==Math.round(rc.height*dpr)){cv.width=Math.round(rc.width*dpr);cv.height=Math.round(rc.height*dpr)}
   if(!PLX.pts)plxInit();const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=performance.now()/1000,busy=mode!=='idle';
-  // full-spectrum colour cycle like the reel: teal → blue → indigo → purple → magenta → rose → amber → green → teal (~48 s per loop)
-  const hue=(175+t*7.5)%360;
-  const fs=Math.max(18*dpr,Math.min(W*.13,Hh*.13)),as=Math.max(8*dpr,fs*.2);
-  const R=Math.min(W*.46,(Hh-fs*1.9-as*2.6)*.5),cx=W/2,cy=R+Hh*.04;
+  const hue=(175+t*7.5)%360; // full-spectrum cycle like the reel (~48 s)
+  const fs=Math.max(18*dpr,Math.min(W*(big?.09:.13),Hh*(big?.1:.12))),as=Math.max(8*dpr,fs*(big?.18:.2));
+  const textH=fs*1.05+as*(W<520*dpr?3.4:2.2),E=1.18; // E: how far the 3D cloud reaches past R
+  const R=Math.min(W*.42/E,(Hh-textH)*.47/E),top=(Hh-(2*R*E+textH))/2,cx=W/2,cy=top+R*E;
   const spin=t*(busy?.32:.09),ca=Math.cos(spin),sa=Math.sin(spin),tl=.32,ct=Math.cos(tl),st=Math.sin(tl),pulse=busy?1+Math.sin(t*5)*.04:1;
   g.clearRect(0,0,W,Hh);
-  const glow=g.createRadialGradient(cx,cy,0,cx,cy,R*1.2);glow.addColorStop(0,`hsla(${hue},85%,72%,.34)`);glow.addColorStop(.42,`hsla(${hue},80%,55%,.13)`);glow.addColorStop(1,`hsla(${hue},70%,30%,0)`);g.fillStyle=glow;g.fillRect(0,0,W,cy+R*1.3);
-  const P=PLX.pts.map(p=>{const x=p.x*ca+p.z*sa,z0=-p.x*sa+p.z*ca,y=p.y*ct-z0*st,z=p.y*st+z0*ct,k=2.6/(2.6-z);return{X:cx+x*R*k*pulse,Y:cy+y*R*k*pulse,z,k,p}});
+  const glow=g.createRadialGradient(cx,cy,0,cx,cy,R*1.3);glow.addColorStop(0,`hsla(${hue},85%,72%,.34)`);glow.addColorStop(.42,`hsla(${hue},80%,55%,.13)`);glow.addColorStop(1,`hsla(${hue},70%,30%,0)`);g.fillStyle=glow;g.beginPath();g.arc(cx,cy,R*1.3,0,6.283);g.fill();
+  const P=PLX.pts.map(p=>{const x=p.x*ca+p.z*sa,z0=-p.x*sa+p.z*ca,y=p.y*ct-z0*st,z=p.y*st+z0*ct,k=2.6/(2.6-z*.6);return{X:cx+x*R*k*pulse,Y:cy+y*R*k*pulse,z,k,p}});
   g.lineWidth=dpr*.6;for(const [i,j,d] of PLX.links){const a=P[i],b=P[j],al=(.10+.30*(1-d/.03))*((a.z+b.z)/4+.65);g.strokeStyle=`hsla(${hue},75%,68%,${al.toFixed(3)})`;g.beginPath();g.moveTo(a.X,a.Y);g.lineTo(b.X,b.Y);g.stroke()}
-  P.sort((a,b)=>a.z-b.z);for(const q of P){const depth=(q.z+1)/2,c=1-q.p.r,tw=.75+.25*Math.sin(t*2+q.p.tw),sz=dpr*(.6+q.p.s*1.6+c*1.4)*q.k,al=(.35+.55*depth)*tw;
+  P.sort((a,b)=>a.z-b.z);const dk=big?1.25:1;for(const q of P){const depth=(q.z+1)/2,c=1-q.p.r,tw=.75+.25*Math.sin(t*2+q.p.tw),sz=dpr*dk*(.6+q.p.s*1.6+c*1.4)*q.k,al=(.35+.55*depth)*tw;
     g.fillStyle=`hsla(${hue},${Math.round(85-55*c)}%,${Math.round(62+33*c)}%,${al.toFixed(3)})`;g.beginPath();g.arc(q.X,q.Y,sz,0,6.283);g.fill();
     if(q.p.s>.95||c>.85){const gr=g.createRadialGradient(q.X,q.Y,0,q.X,q.Y,sz*5);gr.addColorStop(0,`hsla(${hue},90%,85%,${(.35*al).toFixed(3)})`);gr.addColorStop(1,`hsla(${hue},80%,60%,0)`);g.fillStyle=gr;g.beginPath();g.arc(q.X,q.Y,sz*5,0,6.283);g.fill()}}
-  // name + acronym under the cloud
-  const ny=cy+R*1.02+fs*.62;g.textAlign='center';g.textBaseline='middle';
+  const ny=cy+R*E+fs*.62;g.textAlign='center';g.textBaseline='middle';
   g.font=`300 ${Math.round(fs)}px Antonio, Sora, sans-serif`;if('letterSpacing' in g)g.letterSpacing=Math.round(fs*.14)+'px';
   g.shadowColor=`hsla(${hue},85%,70%,.85)`;g.shadowBlur=20*dpr;g.fillStyle='rgba(240,240,255,.96)';g.fillText('HAPPY',cx,ny);g.shadowBlur=0;
   g.font=`400 ${Math.round(as)}px ui-monospace, Menlo, Consolas, monospace`;if('letterSpacing' in g)g.letterSpacing=Math.round(as*.12)+'px';
   g.fillStyle='rgba(185,195,225,.78)';const acr='Hybrid Automation & Project Pilot · Yttrium';
   if(g.measureText(acr).width>W*.94){g.fillText('Hybrid Automation &',cx,ny+fs*.72);g.fillText('Project Pilot · Yttrium',cx,ny+fs*.72+as*1.35)}else g.fillText(acr,cx,ny+fs*.75);
-  if('letterSpacing' in g)g.letterSpacing='0px';
-  CC.raf=requestAnimationFrame(ccOrb)}
+  if('letterSpacing' in g)g.letterSpacing='0px'}
+function ccOrb(){const cv=$('ccOrb');if(!cv||!CC.on){CC.raf=0;return}plexusFrame(cv,false);CC.raf=requestAnimationFrame(ccOrb)}
+// ---------- core view options: orb style + show/hide nodes ----------
+const VIEW={orb:store.get('orb','classic'),nodes:store.get('nodes',true),raf:0};
+function coreLoop(){if(VIEW.orb!=='plexus'||CC.on){VIEW.raf=0;return}plexusFrame($('plxCore'),true);VIEW.raf=requestAnimationFrame(coreLoop)}
+function applyView(){const plx=VIEW.orb==='plexus';$('coreF').style.display=plx?'none':'';$('plxCore').style.display=plx?'block':'none';
+  $('bOrb').textContent=plx?'Orb: Plexus':'Orb: Classic';$('bNodes').textContent=VIEW.nodes?'Nodes: on':'Nodes: off';$('bNodes').classList.toggle('on',VIEW.nodes);$('bNodes').disabled=plx;
+  const lg=$('legend');if(lg)lg.style.display=(plx||!VIEW.nodes)?'none':'';if(typeof sendRoster==='function')sendRoster();
+  if(plx&&!VIEW.raf)VIEW.raf=requestAnimationFrame(coreLoop)}
+$('bOrb').onclick=()=>{VIEW.orb=VIEW.orb==='plexus'?'classic':'plexus';store.set('orb',VIEW.orb);applyView()};
+$('bNodes').onclick=()=>{VIEW.nodes=!VIEW.nodes;store.set('nodes',VIEW.nodes);applyView()};
+// ---------- install as a PC app (PWA) ----------
+let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone;
+function showInstall(on){$('bInstall').hidden=!on;$('ccInstall').hidden=!on}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstall(true)});
+addEventListener('appinstalled',()=>{installEvt=null;showInstall(false);show('HAPPY is installed. Open it from your Start menu, Dock or desktop.')});
+async function doInstall(){if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;showInstall(false);return}
+  const mac=/Mac/.test(navigator.platform||navigator.userAgent),saf=/^((?!chrome|android|edg).)*safari/i.test(navigator.userAgent);
+  show(saf?'Safari: File → Add to Dock… to install HAPPY as an app.':mac?'Chrome/Edge: click the install icon at the right of the address bar, or ⋮ → Cast, save and share → Install HAPPY.':'Chrome/Edge: click the install icon at the right of the address bar, or ⋮ → Save and share → Install HAPPY.')}
+$('bInstall').onclick=doInstall;$('ccInstall').onclick=doInstall;
+if(!standalone())showInstall(true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let plxSmall=innerWidth<700;addEventListener('resize',()=>{const sm=innerWidth<700;if(sm!==plxSmall){plxSmall=sm;PLX.pts=null}});
-function ccToggle(on){CC.on=on;store.set('cc',on);document.body.classList.toggle('cc',on);$('cmd').hidden=!on;$('bCmd').classList.toggle('on',on);
+function ccToggle(on){CC.on=on;store.set('cc',on);if(!on&&VIEW.orb==='plexus'&&!VIEW.raf)VIEW.raf=requestAnimationFrame(coreLoop);document.body.classList.toggle('cc',on);$('cmd').hidden=!on;$('bCmd').classList.toggle('on',on);
   if(on){ccClock();ccRender();ccState(mode);if(!CC.raf)CC.raf=requestAnimationFrame(ccOrb)}}
 function ccAsk(t){if(!t)return;$('ccQ').value='';ask(t)}
 $('bCmd').onclick=()=>ccToggle(true);$('ccTabCore').onclick=$('ccCore').onclick=()=>ccToggle(false);
@@ -1022,7 +1056,8 @@ $('cmd').addEventListener('click',async e=>{const f=e.target.closest('[data-fill
   else if(k==='stop'||k==='resume'){const on=k==='resume';if(!autos.length){show('No automations yet.');return}
     if(!on&&!confirm('Pause ALL automations? Nothing will run until you resume.'))return;autos.forEach(x=>x.paused=!on);try{await saveAutos();show(on?'All automations resumed.':'All automations paused.')}catch(err){show('Could not save: '+err.message)}ccRender()}});
 addEventListener('online',()=>CC.on&&ccRender());addEventListener('offline',()=>CC.on&&ccRender());
-if(store.get('cc',false))setTimeout(()=>ccToggle(true),50);
+{const qm=new URLSearchParams(location.search).get('mode');if(qm==='cc')store.set('cc',true);if(qm==='core')store.set('cc',false)}
+setTimeout(applyView,0);if(store.get('cc',false))setTimeout(()=>ccToggle(true),50);
 
 resize();tick();setInterval(tick,30000);weather();setInterval(weather,1800000);requestAnimationFrame(draw);
 pull();setInterval(()=>{if(!document.hidden)pull()},12000);
